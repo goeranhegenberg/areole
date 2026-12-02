@@ -1905,5 +1905,9 @@ Datenschutz & Sicherheit, steht in der LIESMICH). Mit Developer ID: `AREOLE_SIGN
   `deploy_website.ps1 -SiteOnly` neu; `--site-only` ohne Upload, `--skip-upload` nur lokal. macOS-Karte
   `<!-- mac-karte -->` in `tool/website/site/index.html`, Werte aus `tool/website/mac_card.py` (`build_site.py --dmg`),
   ohne DMG ausgeblendet. Reihenfolge der Karten: Windows, macOS, Linux, Android, Browser; bei genau 4 sichtbaren setzt
-  `build_site.py` `dl--two` (2 Spalten). `deploy_website.ps1` liest die DMG bei `-SiteOnly` vom Server und übernimmt
+  `build_site.py` `dl--two` (2 Spalten). **Systemerkennung** (Inline-Skript am Ende von `index.html`, nichts wird
+  gesendet/gespeichert): passende Karte (`data-os` windows/macos/linux/android/web; iPhone/iPad/ChromeOS → Browser,
+  iPad per Touch trotz Mac-Kennung) wandert in `.dl-pick` „Passend für dein Gerät", die übrigen in ein aufklappbares
+  `<details class="dl-more">` „Andere Systeme: …"; „Herunterladen" oben heißt dann „Für macOS herunterladen" o. Ä.
+  Ohne Skript bleiben alle Karten sichtbar. `deploy_website.ps1` liest die DMG bei `-SiteOnly` vom Server und übernimmt
   sie beim vollen Deploy per Hardlink, wenn keine lokale DMG unter `build\macos\packages` liegt.
