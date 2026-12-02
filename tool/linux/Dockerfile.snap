@@ -1,0 +1,14 @@
+# Snap-Bau im Container: systemd + snapd (fuer snapcraft und die Build-Snaps
+# der gnome-Extension). AppArmor bleibt aus, damit im privilegierten Container
+# nichts in den Host-Kernel geladen wird. snapd haengt die Snaps per
+# Loop-Geraet ein (squashfuse scheitert an snap-confine); beim Entfernen des
+# Containers loest snap_build.sh sie wieder. Siehe tool/linux/snap_build.sh.
+ARG BASE=areole-linux-build:3.47.2
+FROM ${BASE}
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      systemd systemd-sysv snapd udev sudo \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -f /sbin/apparmor_parser /usr/sbin/apparmor_parser \
+    && systemctl mask apparmor.service snapd.apparmor.service systemd-logind.service getty.target console-getty.service 2>/dev/null || true
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

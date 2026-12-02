@@ -1,0 +1,6 @@
+New in version 1.1:
+• Opens and saves XMind, FreeMind/Freeplane, SimpleMind, Obsidian Canvas, Mermaid and PlantUML
+• Own open format .areole – the default for new maps, nothing gets lost
+• A notice on opening when a file holds more than Areole displays
+• Before saving, Areole shows what a format cannot hold
+• The back button asks before unsaved changes are lost

@@ -1,0 +1,45 @@
+Areole ist eine offene Mindmap-App: Ideen schnell als Map festhalten, Pack- und Checklisten abhaken, Aufgaben mit Gantt und Kanban planen und alles in viele Formate exportieren. So legst du eine Map am Schreibtisch an und bearbeitest sie unterwegs auf dem Handy weiter.
+
+Deine Dateien bleiben bei dir
+• Öffnet und speichert .mmap, XMind, FreeMind/Freeplane, SimpleMind, Obsidian Canvas, Mermaid, PlantUML, OPML, Markdown und Text – .mmap verlustfrei, auch was die App selbst nicht anzeigt
+• Eigenes, offen beschriebenes Format .areole, in dem alles erhalten bleibt
+• Vor dem Speichern zeigt Areole, was ein Format nicht aufnehmen kann
+• Öffnen und Speichern über die Android-Dateiauswahl: interner Speicher, SD-Karte und Cloud-Ablagen
+• „Öffnen mit“ und „Teilen“ aus Mail, Messenger und Dateimanager
+• Speichert in dieselbe Datei zurück und legt vorher eine Sicherung an
+• Speichert automatisch, wenn du die App verlässt
+• „Zuletzt geöffnet“ mit Speicherort
+
+Mindmaps bearbeiten
+• Zweige anlegen, verschieben, ein- und ausklappen
+• Notizen mit Formatierung, Links, Anhänge, Bilder und Tags am Zweig
+• Markierungen für Priorität und Fortschritt, Aufgaben mit Termin und Ressourcen
+• Verbindungen, Umrandungen und Anmerkungen
+• Map-Designs, Nummerierung und Sortieren
+• Vorlagen für neue Maps
+
+Checklisten und Packlisten
+• Abhak-Modus: Eine Map wird zur Checkliste, die du mit dem Daumen abhakst
+• Fortschritt je Ast auf einen Blick, auf Wunsch nur das Offene
+• Packlisten öffnen auf dem Handy direkt als Checkliste
+
+Ansichten
+• Gliederung, Filter, Suchen und Ersetzen
+• Fokus auf einen Zweig und Präsentation im Vollbild
+• Gantt, Zeitplan, Kanban und Aufgabenliste
+
+Export und Drucken
+• PNG, SVG, PDF, Word, HTML, Markdown, OPML, Text und CSV
+• Drucken mit Seitenansicht über den Android-Druckdienst
+
+Für Handy und Tablet
+• Langes Drücken öffnet das Menü eines Zweigs
+• Zoomen mit zwei Fingern
+• Hoch- und Querformat, hell und dunkel
+
+Datenschutz
+Areole braucht kein Konto und keinen Server. Die App hat keine Internet-Berechtigung und enthält keine Werbung, keine Tracker und keine Analyse-Dienste. Deine Maps bleiben auf deinem Gerät oder in der Ablage, die du selbst auswählst.
+
+Areole gibt es auch für Windows, Linux und im Browser: areole.intsode.com
+
+Fragen oder Wünsche? Schreib an info@intsode.com.

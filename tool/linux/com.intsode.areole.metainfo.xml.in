@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream-Daten (Software-Center, Snap, spaeter Flathub). Platzhalter
+     @VERSION@, @DATE@, @MIME@ setzt tool/linux/package.sh. -->
+<component type="desktop-application">
+  <id>com.intsode.areole</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>LicenseRef-proprietary</project_license>
+  <name>Areole Mindmap</name>
+  <summary>Mind maps and checklists in .mmap files</summary>
+  <summary xml:lang="de">Mindmaps und Checklisten in .mmap-Dateien</summary>
+  <developer id="com.intsode">
+    <name>INTSODE</name>
+  </developer>
+  <description>
+    <p>Areole opens, edits and saves mind maps in the widespread .mmap format. It saves losslessly: anything the app does not display stays in the file.</p>
+    <ul>
+      <li>Topics, notes, links, attachments, images, tags, markers and tasks</li>
+      <li>Relationships, boundaries, callouts, map themes and numbering</li>
+      <li>Check-off mode turns a map into a checklist</li>
+      <li>Outline, filter, search, Gantt, schedule, Kanban and task list</li>
+      <li>Also opens and saves .areole (open format), XMind, FreeMind/Freeplane, SimpleMind, JSON Canvas, Mermaid, PlantUML, OPML and Markdown</li>
+      <li>Export to PNG, SVG, PDF, Word, HTML, Markdown, OPML, text and CSV</li>
+    </ul>
+    <p>No account, no cloud, no ads, no trackers. The interface is currently in German.</p>
+    <p xml:lang="de">Areole öffnet, bearbeitet und speichert Mindmaps im verbreiteten .mmap-Format. Areole speichert verlustfrei: Was die App selbst nicht anzeigt, bleibt in der Datei erhalten.</p>
+    <ul xml:lang="de">
+      <li xml:lang="de">Zweige, Notizen, Links, Anhänge, Bilder, Tags, Markierungen und Aufgaben</li>
+      <li xml:lang="de">Verbindungen, Umrandungen, Anmerkungen, Map-Designs und Nummerierung</li>
+      <li xml:lang="de">Abhak-Modus: Eine Map wird zur Checkliste</li>
+      <li xml:lang="de">Gliederung, Filter, Suche, Gantt, Zeitplan, Kanban und Aufgabenliste</li>
+      <li xml:lang="de">Öffnet und speichert auch .areole (offenes Format), XMind, FreeMind/Freeplane, SimpleMind, JSON Canvas, Mermaid, PlantUML, OPML und Markdown</li>
+      <li xml:lang="de">Export als PNG, SVG, PDF, Word, HTML, Markdown, OPML, Text und CSV</li>
+    </ul>
+    <p xml:lang="de">Kein Konto, keine Cloud, keine Werbung, keine Tracker.</p>
+  </description>
+  <launchable type="desktop-id">com.intsode.areole.desktop</launchable>
+  <url type="homepage">https://areole.intsode.com/</url>
+  <url type="contact">https://intsode.com/kontakt/</url>
+  <categories>
+    <category>Office</category>
+    <category>ProjectManagement</category>
+  </categories>
+  <keywords>
+    <keyword>mindmap</keyword>
+    <keyword>mind map</keyword>
+    <keyword>checklist</keyword>
+    <keyword>mmap</keyword>
+    <keyword>xmind</keyword>
+    <keyword>freeplane</keyword>
+    <keyword>opml</keyword>
+  </keywords>
+  <provides>
+    <binary>areole</binary>
+    <mediatype>application/vnd.intsode.areole+zip</mediatype>
+    <mediatype>@MIME@</mediatype>
+    <mediatype>application/vnd.xmind.workbook</mediatype>
+    <mediatype>application/x-freemind</mediatype>
+    <mediatype>application/x-simplemind</mediatype>
+    <mediatype>application/x-jsoncanvas</mediatype>
+    <mediatype>text/vnd.mermaid</mediatype>
+    <mediatype>text/vnd.plantuml</mediatype>
+    <mediatype>text/x-opml+xml</mediatype>
+    <mediatype>text/markdown</mediatype>
+  </provides>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

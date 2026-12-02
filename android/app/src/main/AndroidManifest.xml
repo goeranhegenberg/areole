@@ -1,0 +1,130 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:label="Areole"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:enableOnBackInvokedCallback="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <!-- Specifies an Android theme to apply to this Activity as soon as
+                 the Android process has started. This theme is visible to the user
+                 while the Flutter UI initializes. After that, this theme continues
+                 to determine the Window background behind the Flutter UI. -->
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+
+            <!-- „Öffnen mit": MIME-Typ des .mmap-Formats (Mail-Apps, Cloud-Ablagen);
+                 Wert aus build.gradle.kts (mmapMimeType). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="content"/>
+                <data android:scheme="file"/>
+                <data android:mimeType="${mmapMimeType}"/>
+            </intent-filter>
+            <!-- „Öffnen mit": eigenes Format .areole (MIME-Typ, z. B. aus
+                 Cloud-Ablagen und Mail). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="content"/>
+                <data android:scheme="file"/>
+                <data android:mimeType="application/vnd.intsode.areole+zip"/>
+            </intent-filter>
+            <!-- „Öffnen mit": weitere Mindmap-Formate mit eigenem MIME-Typ
+                 (OPML, XMind, FreeMind/Freeplane, Markdown). Ob Areole die Datei
+                 öffnen kann, entscheidet der Inhalt (Registry in lib/format). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="content"/>
+                <data android:scheme="file"/>
+                <data android:mimeType="text/x-opml"/>
+                <data android:mimeType="application/vnd.xmind.workbook"/>
+                <data android:mimeType="application/x-freemind"/>
+                <data android:mimeType="text/markdown"/>
+            </intent-filter>
+            <!-- „Öffnen mit": unbekannter Typ, aber passende Endung im Pfad
+                 (Dateimanager). pathPattern greift nur mit scheme + host.
+                 Gleiche Endungen wie tool/install_windows.ps1. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="content"/>
+                <data android:scheme="file"/>
+                <data android:host="*"/>
+                <data android:mimeType="application/octet-stream"/>
+                <data android:mimeType="application/zip"/>
+                <data android:pathPattern=".*\\.mmap"/>
+                <data android:pathPattern=".*\\..*\\.mmap"/>
+                <data android:pathPattern=".*\\..*\\..*\\.mmap"/>
+                <data android:pathPattern=".*\\.MMAP"/>
+                <data android:pathPattern=".*\\.areole"/>
+                <data android:pathPattern=".*\\.opml"/>
+                <data android:pathPattern=".*\\.xmind"/>
+                <data android:pathPattern=".*\\.mm"/>
+                <data android:pathPattern=".*\\.smmx"/>
+                <data android:pathPattern=".*\\.canvas"/>
+                <data android:pathPattern=".*\\.mmd"/>
+                <data android:pathPattern=".*\\.puml"/>
+                <data android:pathPattern=".*\\.md"/>
+                <data android:pathPattern=".*\\..*\\.areole"/>
+            </intent-filter>
+            <!-- Teilen-Ziel (z. B. aus WhatsApp/Mail). Bei octet-stream prüft
+                 die App den Inhalt und lehnt Nicht-Maps freundlich ab. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="${mmapMimeType}"/>
+                <data android:mimeType="application/vnd.intsode.areole+zip"/>
+                <data android:mimeType="application/octet-stream"/>
+            </intent-filter>
+        </activity>
+        <!-- Don't delete the meta-data below.
+             This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+    <!-- Required to query activities that can process text, see:
+         https://developer.android.com/training/package-visibility and
+         https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT.
+
+         In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT"/>
+            <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- url_launcher: Links und Anhänge öffnen. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SENDTO"/>
+            <data android:scheme="mailto"/>
+        </intent>
+    </queries>
+</manifest>

@@ -1,0 +1,579 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://areole.intsode.com/format/areole-1.schema.json",
+  "title": "Areole-Mindmap (areole.json), Format 1.x",
+  "description": "Inhalt von areole.json in einer .areole-Datei. Spezifikation: docs/format/areole_format.md. Lizenz: CC BY 4.0 (INTSODE, Göran Hegenberg). Unbekannte Schlüssel sind erlaubt und müssen beim Speichern erhalten bleiben.",
+  "type": "object",
+  "required": ["format", "version", "map"],
+  "properties": {
+    "format": { "enum": ["areole"], "description": "Kennung, immer \"areole\"." },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "description": "Format-Version <Haupt>.<Unter>. Andere Hauptversion = nicht kompatibel; höhere Unterversion = nur neue, optionale Felder."
+    },
+    "generator": { "type": "string", "description": "Programm, das die Datei geschrieben hat (nur Info)." },
+    "map": { "$ref": "#/$defs/map" },
+    "media": {
+      "type": "object",
+      "description": "Bilder und Anhänge: Medien-ID → Eintrag im ZIP.",
+      "additionalProperties": { "$ref": "#/$defs/mediaEntry" }
+    }
+  },
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+      "description": "CSS-Hex: #rgb, #rrggbb (deckend) oder #rrggbbaa (aa = Deckkraft)."
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{3,6})?Z?$",
+      "description": "ISO 8601 ohne Zeitzone = Ortszeit (wie in Kalendern); mit Z = UTC."
+    },
+    "mediaId": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+    "mm": { "type": "number", "description": "Länge in Millimetern." },
+    "dash": {
+      "enum": ["solid", "roundDot", "squareDot", "dash", "dashDot", "longDash", "longDashDot", "longDashDotDot"]
+    },
+    "arrow": { "enum": ["none", "arrow", "openArrow", "stealth", "diamond", "oval"] },
+    "lineShape": { "enum": ["bezier", "straight", "angled", "curved", "rightAngle"] },
+    "branchLine": {
+      "enum": ["none", "straight", "arc", "curve", "elbow", "roundedElbow", "shearedElbow", "angle"]
+    },
+    "boundaryShape": {
+      "enum": ["lines", "zigzag", "scallops", "waves", "curvedLine", "rectangle", "curvedRectangle", "summaryShearedElbow", "summaryElbow", "summaryArc", "summaryCurve"]
+    },
+    "mediaEntry": {
+      "type": "object",
+      "required": ["path"],
+      "properties": {
+        "path": { "type": "string", "description": "Pfad im ZIP, üblich media/<id>.<endung>." },
+        "type": { "type": "string", "description": "MIME-Typ, z. B. image/png." },
+        "name": { "type": "string", "description": "Ursprünglicher Dateiname (Anhänge)." }
+      }
+    },
+    "font": {
+      "type": "object",
+      "description": "Zeichenformat; fehlende Werte = Map-Design.",
+      "properties": {
+        "family": { "type": "string" },
+        "size": { "type": "number", "description": "Punkt." },
+        "bold": { "type": "boolean" },
+        "italic": { "type": "boolean" },
+        "underline": { "type": "boolean" },
+        "strikethrough": { "type": "boolean" },
+        "color": { "$ref": "#/$defs/color" }
+      }
+    },
+    "topic": {
+      "type": "object",
+      "required": ["id", "text"],
+      "description": "Ein Zweig (Hauptthema, Haupt-/Unterzweig, freier Zweig oder Anmerkung).",
+      "properties": {
+        "id": { "type": "string", "description": "Eindeutig in der Map (beliebiger Text)." },
+        "text": { "type": "string" },
+        "textMissing": { "type": "boolean", "description": "Zweig hat gar keinen Text (Hauptthema grau als Platzhalter)." },
+        "font": { "$ref": "#/$defs/font" },
+        "textRanges": {
+          "type": "array",
+          "description": "Zeichenformat pro Wort: Zeichen from…to (beide einschließlich, UTF-16-Index).",
+          "items": {
+            "type": "object",
+            "required": ["from", "to"],
+            "properties": {
+              "from": { "type": "integer" },
+              "to": { "type": "integer" },
+              "font": { "$ref": "#/$defs/font" }
+            }
+          }
+        },
+        "notes": {
+          "type": "object",
+          "properties": {
+            "html": { "type": "string", "description": "Notiz als XHTML-Fragment (maßgeblich)." },
+            "text": { "type": "string", "description": "Klartext der Notiz (abgeleitet, nur zum Lesen/Diffen; gilt nur ohne html)." }
+          }
+        },
+        "link": {
+          "type": "object",
+          "required": ["url"],
+          "properties": {
+            "url": { "type": "string", "description": "Web-Adresse, mailto:, Datei (relativ zum Map-Ordner) oder #<id> für einen Zweig." },
+            "absolute": { "type": "boolean", "description": "false = Dateipfad relativ (Standard true)." }
+          }
+        },
+        "moreLinks": {
+          "type": "array",
+          "description": "Weitere Links (der erste steht in link).",
+          "items": {
+            "type": "object",
+            "required": ["url"],
+            "properties": {
+              "url": { "type": "string" },
+              "absolute": { "type": "boolean" },
+              "id": { "type": "string", "description": "Kennung des Links (aus anderen Formaten übernommen)." }
+            }
+          }
+        },
+        "label": { "type": "string", "description": "Beschriftung (Anker, z. B. für den Web-Export)." },
+        "comments": {
+          "type": "array",
+          "description": "Kommentare, älteste zuerst.",
+          "items": {
+            "type": "object",
+            "required": ["text", "date"],
+            "properties": {
+              "text": { "type": "string" },
+              "date": { "$ref": "#/$defs/date" },
+              "author": { "type": "string" },
+              "email": { "type": "string" }
+            }
+          }
+        },
+        "reminder": {
+          "type": "object",
+          "required": ["due"],
+          "description": "Erinnerung am Zweig.",
+          "properties": {
+            "due": { "$ref": "#/$defs/date" },
+            "subject": { "type": "string" },
+            "leadMinutes": { "type": "integer", "description": "Vorlauf in Minuten (0 = zum Termin)." },
+            "recurrence": { "enum": ["none", "daily", "weekly", "monthly", "yearly"] },
+            "snoozeUntil": { "$ref": "#/$defs/date" },
+            "dismissed": { "type": "boolean" }
+          }
+        },
+        "attachments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["media"],
+            "properties": {
+              "name": { "type": "string" },
+              "media": { "$ref": "#/$defs/mediaId" }
+            }
+          }
+        },
+        "image": {
+          "type": "object",
+          "properties": {
+            "media": { "$ref": "#/$defs/mediaId" },
+            "width": { "$ref": "#/$defs/mm" },
+            "height": { "$ref": "#/$defs/mm" },
+            "position": { "enum": ["left", "right", "above", "below"] }
+          }
+        },
+        "icons": {
+          "type": "array",
+          "description": "Symbole: Namen aus dem Areole-Katalog (z. B. FlagRed, Check), sonst unverändert übernommene Kennungen.",
+          "items": { "type": "string" }
+        },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "task": {
+          "type": "object",
+          "properties": {
+            "progress": { "type": "integer", "description": "Fortschritt 0…100 (Haken = 100)." },
+            "priority": { "type": "integer", "description": "1…9." },
+            "start": { "$ref": "#/$defs/date" },
+            "due": { "$ref": "#/$defs/date" },
+            "durationMinutes": { "type": "integer" },
+            "effortMinutes": { "type": "integer" },
+            "resources": { "type": "array", "items": { "type": "string" } },
+            "milestone": { "type": "boolean" },
+            "rollup": { "type": "boolean", "description": "Aufrollen-Zweig: Termine, Dauer, Aufwand und Fortschritt kommen aus den Unterzweigen." },
+            "computed": { "type": "boolean", "description": "Werte sind aufgerollt berechnet (schreibgeschützt)." },
+            "resourceLoads": { "type": "object", "description": "Belastung je Ressource in Prozent (nur Abweichungen von 100).", "additionalProperties": { "type": "integer" } }
+          }
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "value"],
+            "properties": {
+              "name": { "type": "string" },
+              "value": { "type": "string", "description": "Zahlen mit Punkt, Datum ISO 8601, Wahrheitswerte true/false." },
+              "type": { "type": "string", "description": "text | number | date | currency | boolean" }
+            }
+          }
+        },
+        "formulas": {
+          "type": "array",
+          "description": "Formeln wie [Gewicht]=SUM(Children[Gewicht]); das Ziel ist eine Eigenschaft.",
+          "items": { "type": "string" }
+        },
+        "smartFill": {
+          "type": "array",
+          "description": "Bedingte Füllfarbe (höchstens 3, die letzte erfüllte gewinnt), Formel wie [Gewicht]>2.",
+          "items": {
+            "type": "object",
+            "required": ["formula", "color"],
+            "properties": {
+              "formula": { "type": "string" },
+              "color": { "$ref": "#/$defs/color" }
+            }
+          }
+        },
+        "fill": { "$ref": "#/$defs/color" },
+        "line": { "$ref": "#/$defs/color" },
+        "shape": { "enum": ["rectangle", "roundedRectangle", "line", "ellipse", "capsule", "hexagon", "none", "octagon", "circle", "diamond", "data", "database", "predefinedProcess", "document"] },
+        "layout": { "enum": ["map", "right", "left", "treeRight", "treeLeft", "orgChartDown", "orgChartUp", "timeline"] },
+        "collapsed": { "type": "boolean" },
+        "hidden": { "type": "boolean", "description": "Filterzustand: ausgeblendet (samt Unterzweigen)." },
+        "faded": { "type": "boolean", "description": "Filterzustand: abgeblendet." },
+        "ignoreFilters": { "type": "boolean", "description": "Filter ignorieren: Filter blenden diesen Zweig nie aus oder ab." },
+        "offset": {
+          "type": "object",
+          "description": "Lage in mm relativ zur Mitte des Elternzweigs (freie Zweige: zum Hauptthema); ohne = automatisch.",
+          "properties": {
+            "x": { "$ref": "#/$defs/mm" },
+            "y": { "$ref": "#/$defs/mm" },
+            "pinned": { "type": "boolean", "description": "Hauptzweig frei positioniert." }
+          }
+        },
+        "numbering": {
+          "type": "object",
+          "properties": {
+            "depth": { "type": "integer" },
+            "styles": { "type": "array", "items": { "type": "string" }, "description": "Je Ebene: 1, A, a, I, i oder leer." },
+            "separators": { "type": "array", "items": { "type": "string" } },
+            "levelTexts": { "type": "array", "items": { "type": "string" } },
+            "repeat": { "type": "integer", "description": "3 = vollständige Nummer (1.2.3), 0 = nur eigene Ebene." }
+          }
+        },
+        "branchLine": { "$ref": "#/$defs/branchLine" },
+        "width": { "$ref": "#/$defs/mm" },
+        "childSpacing": { "$ref": "#/$defs/mm" },
+        "siblingSpacing": { "$ref": "#/$defs/mm" },
+        "callouts": { "type": "array", "items": { "$ref": "#/$defs/topic" }, "description": "Anmerkungen am Zweig." },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/topic" } }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "required": ["id", "from", "to"],
+      "properties": {
+        "id": { "type": "string" },
+        "from": { "type": "string", "description": "ID des Start-Zweigs (bei Abhängigkeiten der Vorgänger)." },
+        "to": { "type": "string" },
+        "label": { "type": "string" },
+        "color": { "$ref": "#/$defs/color" },
+        "lineShape": { "$ref": "#/$defs/lineShape" },
+        "startArrow": { "$ref": "#/$defs/arrow" },
+        "endArrow": { "$ref": "#/$defs/arrow" },
+        "dash": { "$ref": "#/$defs/dash" },
+        "lineWidth": { "type": "number", "description": "Punkt." },
+        "control1": { "$ref": "#/$defs/point" },
+        "control2": { "$ref": "#/$defs/point" },
+        "autoRoute": { "type": "boolean", "description": "false = Kontrollpunkte gelten (von Hand geformt)." },
+        "dependency": { "enum": ["finishToStart", "startToStart", "finishToFinish", "startToFinish"] },
+        "labelId": { "type": "string", "description": "ID des Beschriftungs-Ankers (Ziel weiterer Verbindungen, die an der Beschriftung beginnen oder enden)." }
+      }
+    },
+    "point": {
+      "type": "object",
+      "description": "mm relativ zur Mitte des jeweiligen Zweigs.",
+      "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+    },
+    "boundary": {
+      "type": "object",
+      "required": ["topic"],
+      "properties": {
+        "topic": { "type": "string", "description": "ID des umrandeten Zweigs." },
+        "id": { "type": "string", "description": "ID der Umrandung (Ziel von Verbindungen)." },
+        "summary": { "$ref": "#/$defs/topic", "description": "Zusammenfassung: Zweig an der Klammer (mit Unterzweigen), nur bei Klammer-Formen sichtbar." },
+        "fill": { "$ref": "#/$defs/color" },
+        "line": { "$ref": "#/$defs/color" },
+        "shape": { "$ref": "#/$defs/boundaryShape" },
+        "dash": { "$ref": "#/$defs/dash" },
+        "lineWidth": { "type": "number" }
+      }
+    },
+    "styleDefaults": {
+      "type": "object",
+      "description": "Standardformat einer Zweig-Art.",
+      "properties": {
+        "fill": { "$ref": "#/$defs/color" },
+        "line": { "$ref": "#/$defs/color" },
+        "fontColor": { "$ref": "#/$defs/color" },
+        "fontSize": { "type": "number" },
+        "fontFamily": { "type": "string" },
+        "bold": { "type": "boolean" },
+        "italic": { "type": "boolean" },
+        "shape": { "enum": ["rectangle", "roundedRectangle", "line", "ellipse", "capsule", "hexagon", "none", "inherit"] },
+        "branchLine": { "$ref": "#/$defs/branchLine" },
+        "marginLeft": { "$ref": "#/$defs/mm" },
+        "marginRight": { "$ref": "#/$defs/mm" },
+        "marginTop": { "$ref": "#/$defs/mm" },
+        "marginBottom": { "$ref": "#/$defs/mm" },
+        "padding": { "$ref": "#/$defs/mm" },
+        "width": { "$ref": "#/$defs/mm" },
+        "siblingDistance": { "$ref": "#/$defs/mm" },
+        "centerText": { "type": "boolean" }
+      }
+    },
+    "mapStyle": {
+      "type": "object",
+      "description": "Stile der Map je Ebene (central = Hauptthema, main = Hauptzweige, sub = Unterzweige, deep = tiefer).",
+      "properties": {
+        "central": { "$ref": "#/$defs/styleDefaults" },
+        "main": { "$ref": "#/$defs/styleDefaults" },
+        "sub": { "$ref": "#/$defs/styleDefaults" },
+        "deep": { "$ref": "#/$defs/styleDefaults" },
+        "callout": { "$ref": "#/$defs/styleDefaults" },
+        "floating": { "$ref": "#/$defs/styleDefaults" },
+        "calloutSub": { "$ref": "#/$defs/styleDefaults" },
+        "floatingSub": { "$ref": "#/$defs/styleDefaults" },
+        "floatingDeep": { "$ref": "#/$defs/styleDefaults" },
+        "orgChart": { "type": "array", "items": { "$ref": "#/$defs/styleDefaults" } },
+        "timeline": { "type": "array", "items": { "$ref": "#/$defs/styleDefaults" } },
+        "hideCollapseSign": { "type": "boolean" },
+        "flowchart": { "type": "boolean", "description": "Flussdiagramm/Konzept-Map: freies Layout, leeres Hauptthema unsichtbar." },
+        "relationship": {
+          "type": "object",
+          "properties": {
+            "color": { "$ref": "#/$defs/color" },
+            "dash": { "$ref": "#/$defs/dash" },
+            "width": { "type": "number" },
+            "shape": { "$ref": "#/$defs/lineShape" },
+            "start": { "$ref": "#/$defs/arrow" },
+            "end": { "$ref": "#/$defs/arrow" }
+          }
+        },
+        "boundary": {
+          "type": "object",
+          "properties": {
+            "shape": { "$ref": "#/$defs/boundaryShape" },
+            "dash": { "$ref": "#/$defs/dash" },
+            "width": { "type": "number" }
+          }
+        }
+      }
+    },
+    "markerItem": {
+      "type": "object",
+      "properties": {
+        "icon": { "type": "string" },
+        "color": { "$ref": "#/$defs/color" },
+        "value": { "type": "integer" },
+        "name": { "type": "string" },
+        "id": { "type": "string" },
+        "availability": { "type": "integer", "description": "Ressourcen: Verfügbarkeit in Stunden je Woche (fehlt = 40)." }
+      }
+    },
+    "markerSection": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Überschrift; fehlt = Standardname." },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/markerItem" } }
+      }
+    },
+    "markerList": {
+      "type": "object",
+      "description": "Markierungsliste (Legende): Bedeutung von Symbolen, Farben, Fortschritt, Priorität, Ressourcen.",
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "exclusive": { "type": "boolean", "description": "Höchstens ein Symbol der Gruppe je Zweig." },
+              "id": { "type": "string" },
+              "items": { "type": "array", "items": { "$ref": "#/$defs/markerItem" } }
+            }
+          }
+        },
+        "singleIcons": { "$ref": "#/$defs/markerSection" },
+        "fillColors": { "$ref": "#/$defs/markerSection" },
+        "textColors": { "$ref": "#/$defs/markerSection" },
+        "progress": { "$ref": "#/$defs/markerSection" },
+        "priorities": { "$ref": "#/$defs/markerSection" },
+        "resources": { "$ref": "#/$defs/markerSection" }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "author": { "type": "string" },
+        "company": { "type": "string" },
+        "keywords": { "type": "string" },
+        "description": { "type": "string" },
+        "created": { "$ref": "#/$defs/date" },
+        "modified": { "$ref": "#/$defs/date" }
+      }
+    },
+    "axis": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "high": { "type": "string" },
+        "low": { "type": "string" },
+        "highIsGood": { "type": "boolean" }
+      }
+    },
+    "query": {
+      "type": "object",
+      "description": "Kriterien einer gespeicherten Abfrage (Power-Filter); Listen sortiert.",
+      "properties": {
+        "icons": { "type": "array", "items": { "type": "string" } },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "priorities": { "type": "array", "items": { "type": "integer" } },
+        "percentages": { "type": "array", "items": { "type": "integer" } },
+        "resources": { "type": "array", "items": { "type": "string" } },
+        "categories": { "type": "array", "items": { "type": "string" } },
+        "markersMatchAll": { "type": "boolean", "description": "„Alle Markierungen“ statt „Eine“." },
+        "start": { "$ref": "#/$defs/queryDate" },
+        "startFrom": { "$ref": "#/$defs/date" },
+        "startTo": { "$ref": "#/$defs/date" },
+        "end": { "$ref": "#/$defs/queryDate" },
+        "endFrom": { "$ref": "#/$defs/date" },
+        "endTo": { "$ref": "#/$defs/date" },
+        "duration": { "type": "integer" },
+        "durationUnit": { "$ref": "#/$defs/durationUnit" },
+        "durationCompare": { "$ref": "#/$defs/compare" },
+        "effort": { "type": "integer" },
+        "effortUnit": { "$ref": "#/$defs/durationUnit" },
+        "effortCompare": { "$ref": "#/$defs/compare" },
+        "milestone": { "type": "boolean" },
+        "pastDue": { "type": "boolean" },
+        "atRisk": { "type": "boolean" },
+        "critical": { "type": "boolean" },
+        "properties": { "type": "array", "items": { "enum": ["hyperlink", "notes", "attachments", "bookmarks", "labels", "alert"] } },
+        "propertiesMatchAll": { "type": "boolean" },
+        "expandMatches": { "type": "boolean", "description": "Standard true." },
+        "text": { "type": "string" }
+      }
+    },
+    "queryDate": { "enum": ["notUsed", "custom", "yesterday", "today", "tomorrow", "lastWeek", "thisWeek", "nextWeek", "lastTwoWeeks", "nextTwoWeeks", "lastMonth", "thisMonth", "throughEndOfMonth", "nextMonth"] },
+    "durationUnit": { "enum": ["minute", "hour", "day", "week", "month"], "description": "Standard hour." },
+    "compare": { "enum": ["greaterThan", "lessThan", "equalTo"] },
+    "views": {
+      "type": "object",
+      "description": "Ansichtsdaten der Map.",
+      "properties": {
+        "hiddenElements": {
+          "type": "array",
+          "description": "Ein-/Ausblenden: ausgeblendete Elementklassen (nur wenn abweichend von der Vorgabe – dann vollständig, leer = alles sichtbar; fehlt = nur revision aus).",
+          "items": { "enum": ["icons", "tags", "images", "taskInfo", "notesIcons", "linkIcons", "slideIcons", "formulaIcons", "reminders", "attachments", "labels", "comments", "tagGroupNames", "revision", "topicPins", "callouts", "relationships", "floatingTopics"] }
+        },
+        "queries": {
+          "type": "array",
+          "description": "Gespeicherte Abfragen.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "query": { "$ref": "#/$defs/query" }
+            }
+          }
+        },
+        "slides": {
+          "type": "array",
+          "description": "Folien (Folienansicht).",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "topic": { "type": "string", "description": "ID des gezeigten Zweigs; fehlt = Hauptthema." },
+              "viewIndex": { "type": "integer" },
+              "offsetX": { "$ref": "#/$defs/mm" },
+              "offsetY": { "$ref": "#/$defs/mm" },
+              "scale": { "type": "number" }
+            }
+          }
+        },
+        "analyses": {
+          "type": "array",
+          "description": "Analyseansichten (2×2-Diagramme).",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "type": { "enum": ["twoAxis", "segmented", "quadrant"] },
+              "settings": { "type": "string" },
+              "x": { "$ref": "#/$defs/axis" },
+              "y": { "$ref": "#/$defs/axis" },
+              "areas": { "type": "array", "items": { "type": "string" }, "description": "Beschriftungen oben links, oben rechts, unten links, unten rechts." },
+              "icons": { "type": "array", "items": { "type": "string" } },
+              "level": { "type": "string" },
+              "extra": { "type": "object", "additionalProperties": { "type": "string" } },
+              "placements": {
+                "type": "object",
+                "description": "Zweig-ID → Lage (0…100, y = 100 oben).",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "x": { "type": "number" },
+                    "y": { "type": "number" },
+                    "status": { "enum": ["inuse", "used", "notused"] }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "map": {
+      "type": "object",
+      "required": ["root"],
+      "properties": {
+        "root": { "$ref": "#/$defs/topic" },
+        "floating": { "type": "array", "items": { "$ref": "#/$defs/topic" }, "description": "Freie Zweige." },
+        "relationships": { "type": "array", "items": { "$ref": "#/$defs/relationship" } },
+        "boundaries": { "type": "array", "items": { "$ref": "#/$defs/boundary" } },
+        "metadata": { "$ref": "#/$defs/metadata" },
+        "background": { "$ref": "#/$defs/color" },
+        "backgroundImage": {
+          "type": "object",
+          "required": ["media"],
+          "properties": {
+            "media": { "type": "string", "description": "Medien-ID." },
+            "tile": { "enum": ["center", "stretchFit", "noFlip", "flipX", "flipY", "flipXY", "watermark"] },
+            "transparency": { "type": "integer", "description": "Durchsichtigkeit 0…100 %." }
+          }
+        },
+        "design": { "type": "string", "description": "Areole-Map-Design (classic, intsode, tinte, kaktus …)." },
+        "style": { "$ref": "#/$defs/mapStyle" },
+        "markers": { "$ref": "#/$defs/markerList" },
+        "tagColors": { "type": "object", "additionalProperties": { "$ref": "#/$defs/color" } },
+        "taskHighlights": { "type": "boolean", "description": "Aufgaben-Hervorhebung in allen Zweigen (fehlt: nur aufgerollte Zweige)." },
+        "taskHighlightColors": {
+          "type": "object",
+          "description": "Farben der Aufgaben-Hervorhebung (fehlt: Standard), je Zustand Farbe oder false = nicht hervorheben.",
+          "properties": {
+            "pastDue": { "anyOf": [{ "$ref": "#/$defs/color" }, { "const": false }] },
+            "atRisk": { "anyOf": [{ "$ref": "#/$defs/color" }, { "const": false }] },
+            "completed": { "anyOf": [{ "$ref": "#/$defs/color" }, { "const": false }] }
+          }
+        },
+        "calendar": {
+          "type": "object",
+          "description": "Map-Kalender: Werktage, Arbeitsstunden, Feiertage.",
+          "properties": {
+            "days": { "type": "string", "description": "Wie im .mmap-Format: 7 Ziffern Sonntag … Samstag (1 = Werktag), dann je Feiertag ';' + OLE-Datum, z. B. \"0111110;46380.000000\"." },
+            "workHours": { "type": "integer", "description": "Arbeitsstunden je Werktag (1…24)." }
+          }
+        },
+        "views": { "$ref": "#/$defs/views" },
+        "customIcons": {
+          "type": "object",
+          "description": "Bilder eigener Symbole: Signatur (wie in icons nach 'custom:') → ZIP-Eintrag.",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["path"],
+            "properties": {
+              "path": { "type": "string", "description": "icons/<n>.<endung>" },
+              "type": { "type": "string", "description": "MIME-Typ." }
+            }
+          }
+        }
+      }
+    }
+  }
+}

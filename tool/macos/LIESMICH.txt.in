@@ -1,0 +1,26 @@
+Areole Mindmap @VERSION@ für macOS
+==================================
+
+Installieren
+  Areole.app auf „Programme" ziehen. Fertig.
+
+Erster Start
+  Areole ist (noch) nicht von Apple notarisiert. macOS meldet deshalb beim
+  ersten Öffnen, dass es die App nicht prüfen kann. So geht es trotzdem:
+    1. Areole einmal öffnen (Doppelklick) und die Meldung mit „Fertig"
+       schließen.
+    2. Systemeinstellungen → Datenschutz & Sicherheit → ganz unten bei
+       „Areole wurde blockiert" auf „Trotzdem öffnen" klicken.
+  Danach startet Areole normal.
+
+Dateien
+  Areole öffnet .areole, .mmap, .mmat, XMind, FreeMind/Freeplane, SimpleMind,
+  Obsidian Canvas, Mermaid, PlantUML, OPML und Markdown. Im Finder:
+  Rechtsklick auf eine Map → „Öffnen mit" → Areole.
+
+KI-Zugriff (MCP)
+  Das Hilfsprogramm liegt in Areole.app/Contents/Helpers/areole-mcp/bin/areole_mcp. Den
+  fertigen Eintrag für Claude, Cursor & Co. zeigt Areole unter
+  „KI verbinden".
+
+Mehr: https://areole.intsode.com

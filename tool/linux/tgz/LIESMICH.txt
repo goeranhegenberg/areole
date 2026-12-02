@@ -1,0 +1,22 @@
+Areole Mindmap @VERSION@ fuer Linux (x86_64)
+============================================
+
+Ohne Installation:
+  ./areole              (im entpackten Ordner)
+  ./areole datei.mmap   oeffnet eine Map
+
+Fuer den eigenen Benutzer installieren (ohne root):
+  ./install.sh
+  Areole landet in ~/.local/lib/areole, im Anwendungsmenue als
+  "Areole Mindmap", .areole-Dateien oeffnen per Doppelklick in Areole,
+  .mmap, .xmind, .mm, .smmx, .canvas, .mmd, .puml, .opml und .md bekommen
+  "Oeffnen mit -> Areole Mindmap".
+  Entfernen: ./uninstall.sh (mit --daten auch Einstellungen/Sicherungen)
+
+Benoetigt: GTK 3 (auf Ubuntu, Debian, Fedora usw. vorhanden). Die Datei-
+auswahl laeuft ueber xdg-desktop-portal (bei GNOME, KDE und Co. dabei).
+
+Ubuntu/Debian: bequemer ist das .deb-Paket:
+  sudo apt install ./areole_@VERSION@_amd64.deb
+
+https://areole.intsode.com - ein Projekt von INTSODE

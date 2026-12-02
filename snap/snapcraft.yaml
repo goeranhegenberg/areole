@@ -1,0 +1,110 @@
+# Snap fuer den Snap Store / Ubuntu App Center (Name "areole").
+# Bauen (siehe CLAUDE.md "Linux"): im Build-Container mit
+#   snapcraft pack --destructive-mode
+# Store-Texte und Upload-Schritte: docs/store/snap_store.md
+name: areole
+title: Areole Mindmap
+summary: "Mind maps and checklists: .areole, .mmap, XMind, Freeplane and more"
+description: |
+  Areole opens, edits and saves mind maps in the widespread .mmap format and
+  in its own open format .areole. It also opens and saves XMind, FreeMind/
+  Freeplane, SimpleMind, Obsidian Canvas, Mermaid and PlantUML, and tells you
+  before saving if a format cannot hold everything. Anything the app does not
+  display stays in the file.
+
+  - Topics, notes, links, attachments, images, tags, markers and tasks
+  - Relationships, boundaries, callouts, map themes and numbering
+  - Check-off mode turns a map into a checklist
+  - Outline, filter, search, Gantt, schedule, Kanban and task list
+  - Export to PNG, SVG, PDF, Word, HTML, Markdown, OPML, text and CSV
+
+  No account, no cloud, no ads, no trackers. The interface is currently in
+  German.
+adopt-info: areole
+icon: assets/icon/areole_icon_256.png
+website: https://areole.intsode.com/
+contact: https://intsode.com/kontakt/
+issues: mailto:info@intsode.com
+# Vorlaeufig; vor der Veroeffentlichung entscheidet Goeran (SPDX, z. B. bei
+# Open Source GPL-3.0-or-later) - auch in der AppStream-Datei (project_license),
+# siehe docs/store/snap_store.md.
+license: Proprietary
+base: core24
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+
+apps:
+  areole:
+    command: usr/lib/areole/areole
+    # MimeType= nennt alle Formate (wie .deb). Die MIME-XML des Pakets
+    # (usr/share/mime/packages) wertet snapd nicht aus: im Snap greifen nur
+    # Typen, die das System kennt (text/markdown, text/x-opml+xml, neuere
+    # Systeme text/vnd.plantuml) - .areole/.mmap/.xmind usw. dort nur ueber
+    # "Andere Anwendung" (CLAUDE.md, Linux/Snap).
+    desktop: usr/share/applications/com.intsode.areole.desktop
+    common-id: com.intsode.areole
+    extensions: [gnome]
+    # desktop, wayland, x11, opengl/gpu, gsettings kommen mit der gnome-Extension.
+    plugs:
+      - home
+      - removable-media
+      - cups
+      # KI-Zugriff (MCP, standardmaessig aus) lauscht nur auf 127.0.0.1.
+      - network-bind
+
+# Einzelinstanz: der Runner meldet sich unter seiner App-ID am Session-Bus an
+# (linux/runner/my_application.cc). Ohne Freigabe des Namens laeuft im Snap
+# jede Instanz fuer sich (Rueckfall im Runner). Die Freigabe braucht eine
+# Snap-Deklaration (manuelle Store-Pruefung) - erst nach der ersten
+# Veroeffentlichung beantragen, dann hier einschalten und unter apps.areole
+# "slots: [dbus-areole]" ergaenzen (docs/store/snap_store.md):
+# slots:
+#   dbus-areole:
+#     interface: dbus
+#     bus: session
+#     name: com.intsode.areole
+
+parts:
+  areole:
+    plugin: nil
+    source: .
+    source-type: local
+    build-packages:
+      - clang
+      - cmake
+      - ninja-build
+      - pkg-config
+      - curl
+      - git
+      - unzip
+      - xz-utils
+      - python3
+      - python3-pil
+      - liblzma-dev
+      - libstdc++-12-dev
+    override-pull: |
+      craftctl default
+      craftctl set version="$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' pubspec.yaml | head -1)"
+    override-build: |
+      set -eu
+      # Flutter: aus dem Build-Container, sonst die gepinnte Version laden.
+      if [ -x /opt/flutter/bin/flutter ]; then
+        export PATH=/opt/flutter/bin:$PATH
+      elif ! command -v flutter >/dev/null; then
+        curl -fsSL https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.47.2-stable.tar.xz \
+          | tar -xJ -C "$CRAFT_PART_BUILD/.."
+        export PATH=$CRAFT_PART_BUILD/../flutter/bin:$PATH
+      fi
+      git config --global --add safe.directory '*'
+      flutter config --no-analytics >/dev/null
+      flutter pub get
+      flutter build linux --release
+      mkdir -p "$CRAFT_PART_INSTALL/usr/lib/areole"
+      cp -a build/linux/x64/release/bundle/. "$CRAFT_PART_INSTALL/usr/lib/areole/"
+      # .desktop, AppStream, Icons (Exec/Icon passend zum Snap).
+      bash tool/linux/package.sh integration "$CRAFT_PART_INSTALL/usr/share" areole '${SNAP}/meta/gui/icon.png'
+    parse-info:
+      - usr/share/metainfo/com.intsode.areole.metainfo.xml

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Dateitypen fuer Areole (shared-mime-info), installiert vom .deb nach
+     /usr/share/mime/packages, vom tar.gz nach ~/.local/share/mime/packages.
+     Die Kennung @MIME@ (.mmap) setzt tool/linux/package.sh aus
+     lib/format/mmap/format_ids.dart ein.
+
+     Nur Typen, die Ubuntu 24.04 (shared-mime-info 2.4) nicht kennt bzw. nicht
+     fuer diese Endung kennt. Schon bekannt und nur in der .desktop-Datei
+     genannt: text/x-opml+xml (*.opml), text/markdown (*.md). Kennt ein neueres
+     System einen Typ selbst (z. B. text/vnd.plantuml), fuehrt
+     update-mime-database beide Angaben zusammen.
+     Die Liste prueft test/tool/linux_file_types_test.dart. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <!-- Eigenes Format: ZIP, erster Eintrag "mimetype" unkomprimiert (wie ODF/EPUB):
+       Byte 30 = Name "mimetype", ab Byte 38 der MIME-Typ. -->
+  <mime-type type="application/vnd.intsode.areole+zip">
+    <comment>Areole mind map</comment>
+    <comment xml:lang="de">Areole-Mindmap</comment>
+    <sub-class-of type="application/zip"/>
+    <icon name="application-vnd.intsode.areole+zip"/>
+    <generic-icon name="x-office-document"/>
+    <glob pattern="*.areole" weight="60"/>
+    <magic priority="70">
+      <match type="string" offset="0" value="PK\003\004">
+        <match type="string" offset="30" value="mimetype">
+          <match type="string" offset="38" value="application/vnd.intsode.areole+zip"/>
+        </match>
+      </match>
+    </magic>
+  </mime-type>
+
+  <mime-type type="@MIME@">
+    <comment>Mind map</comment>
+    <comment xml:lang="de">Mindmap</comment>
+    <sub-class-of type="application/zip"/>
+    <icon name="com.intsode.areole"/>
+    <glob pattern="*.mmap" weight="60"/>
+    <!-- Vorlagen: gleiches ZIP-Format, Areole oeffnet sie als neue Map. -->
+    <glob pattern="*.mmat" weight="60"/>
+  </mime-type>
+
+  <mime-type type="application/vnd.xmind.workbook">
+    <comment>XMind mind map</comment>
+    <comment xml:lang="de">XMind-Mindmap</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.xmind"/>
+  </mime-type>
+
+  <!-- *.mm kennt Ubuntu nur als Objective-C++ und troff (ohne Magic): bei
+       gleichem Glob-Gewicht entscheidet die Magic "<map version=". -->
+  <mime-type type="application/x-freemind">
+    <comment>FreeMind/Freeplane mind map</comment>
+    <comment xml:lang="de">FreeMind/Freeplane-Mindmap</comment>
+    <sub-class-of type="application/xml"/>
+    <glob pattern="*.mm"/>
+    <magic priority="60">
+      <match type="string" offset="0:256" value="&lt;map version="/>
+    </magic>
+  </mime-type>
+
+  <mime-type type="application/x-simplemind">
+    <comment>SimpleMind mind map</comment>
+    <comment xml:lang="de">SimpleMind-Mindmap</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.smmx"/>
+  </mime-type>
+
+  <!-- JSON Canvas (Obsidian): eigener Untertyp, damit Areole nicht bei jeder
+       JSON-Datei unter "Oeffnen mit" steht. -->
+  <mime-type type="application/x-jsoncanvas">
+    <comment>JSON Canvas</comment>
+    <comment xml:lang="de">JSON-Canvas</comment>
+    <sub-class-of type="application/json"/>
+    <glob pattern="*.canvas"/>
+  </mime-type>
+
+  <mime-type type="text/vnd.mermaid">
+    <comment>Mermaid diagram</comment>
+    <comment xml:lang="de">Mermaid-Diagramm</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.mmd"/>
+    <glob pattern="*.mermaid"/>
+  </mime-type>
+
+  <mime-type type="text/vnd.plantuml">
+    <comment>PlantUML diagram</comment>
+    <comment xml:lang="de">PlantUML-Diagramm</comment>
+    <sub-class-of type="text/plain"/>
+    <glob pattern="*.puml"/>
+    <glob pattern="*.plantuml"/>
+    <magic priority="30">
+      <match type="string" offset="0:128" value="@startmindmap"/>
+    </magic>
+  </mime-type>
+</mime-info>

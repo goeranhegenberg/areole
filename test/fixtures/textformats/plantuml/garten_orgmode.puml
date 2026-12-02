@@ -1,0 +1,28 @@
+@startmindmap Garten
+title Gartenprojekt 2027
+<style>
+mindmapDiagram {
+  node {
+    BackgroundColor lightGreen
+  }
+}
+</style>
+' Selbst geschriebene Beispieldatei für Areole (OrgMode-Schreibweise)
+* <&home> Garten 2027
+** Beete
+*** [#Orange] Gemüse
+***[#Orange] Tomaten
+***[#FFBBCC] Blumen
+***_ ohne Kasten
+** **Fett** und //kursiv// und __unterstrichen__
+**:Mehrzeilig
+zweite Zeile;
+** [[https://example.org/garten Gartenseite]]
+** <&check><&flag> Erledigt ~**kein Fett~**
+left side
+** Werkzeug
+*** Spaten
+*** Rechen
+* Freie Idee
+** Teich
+@endmindmap

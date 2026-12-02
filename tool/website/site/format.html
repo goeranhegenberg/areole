@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Dateiformat .areole – Areole</title>
+<meta name="description" content="Spezifikation des offenen Dateiformats .areole (Version {{FORMAT_VERSION}}) mit JSON-Schema: ZIP mit lesbarem JSON, Bildern und Anhängen.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#101820">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/assets/legal.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Areole – Startseite">
+      <svg class="mark" viewBox="-1.8 -1.8 35.6 35.6" aria-hidden="true">{{MARK}}</svg>
+      <span>Areole</span>
+    </a>
+    <nav aria-label="Format">
+      <a href="#schema">JSON-Schema</a>
+      <a href="/#formate">Alle Formate</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inhalt" class="spec">
+  <div class="wrap">
+    <!-- Inhalt: docs/format/areole_format.md, zur Bauzeit von build_site.py umgewandelt. -->
+{{SPEC}}
+
+    <h2 id="schema">JSON-Schema</h2>
+    <p>Das Schema beschreibt <code>areole.json</code> (JSON Schema 2020-12). <a href="/format/areole.schema.json" download>areole.schema.json herunterladen</a></p>
+    <details class="box">
+      <summary>Schema anzeigen</summary>
+      <pre><code>{{SCHEMA}}</code></pre>
+    </details>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="grow">Areole · ein Projekt von INTSODE · Spezifikation unter CC BY 4.0</span>
+    <nav aria-label="Rechtliches und Links">
+      <a href="/">Startseite</a>
+      <a href="https://intsode.com/ueber-uns/">Impressum</a>
+      <a href="/datenschutz/">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

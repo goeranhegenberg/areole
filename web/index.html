@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <!-- Wird beim Build durch --base-href ersetzt (Website: /app/). -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Areole Mindmap im Browser: Mindmaps erstellen, Packlisten abhaken, Aufgaben planen und in viele Formate exportieren.">
+  <!-- Vorerst nicht in Suchmaschinen (der Server sendet zusätzlich X-Robots-Tag). -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#101820">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Areole">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <title>Areole Mindmap</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #F1F4F6; }
+    @media (prefers-color-scheme: dark) { html, body { background: #101820; } }
+    #areole-laden { position: fixed; inset: 0; display: grid; place-items: center; font: 15px/1.4 system-ui, sans-serif; color: #6B7378; }
+    #areole-laden div { text-align: center; }
+    #areole-laden img { width: 72px; height: 72px; border-radius: 16px; display: block; margin: 0 auto 14px; }
+  </style>
+</head>
+<body>
+  <div id="areole-laden" aria-live="polite"><div><img src="icons/Icon-192.png" alt="">Areole wird geladen …</div></div>
+  <noscript>Areole braucht JavaScript.</noscript>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

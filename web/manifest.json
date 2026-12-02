@@ -1,0 +1,47 @@
+{
+    "name": "Areole Mindmap",
+    "short_name": "Areole",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#101820",
+    "theme_color": "#101820",
+    "description": "Die offene Mindmap-App: Mindmaps erstellen, Listen abhaken, Aufgaben planen, exportieren.",
+    "lang": "de",
+    "orientation": "any",
+    "prefer_related_applications": false,
+    "file_handlers": [
+        {
+            "action": ".",
+            "accept": {
+                "application/vnd.intsode.areole+zip": [".areole"],
+                "application/octet-stream": [".mmap"],
+                "text/x-opml": [".opml"]
+            }
+        }
+    ],
+    "launch_handler": { "client_mode": "focus-existing" },
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

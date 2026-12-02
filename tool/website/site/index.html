@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Areole – die offene Mindmap-App für Desktop, Handy und Browser</title>
+<meta name="description" content="Areole ist eine kostenlose, offene Mindmap-App: Mindmaps schnell erstellen, Pack- und Checklisten abhaken, Aufgaben mit Gantt und Kanban planen, in viele Formate exportieren. Für Windows, Linux, Android und im Browser – ohne Konto, ohne Tracker.">
+<!-- Vorerst nicht in Suchmaschinen; der Server sendet zusätzlich X-Robots-Tag. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#101820">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preload" href="/assets/fonts/Inter-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/assets/fonts/Inter-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url(/assets/fonts/Inter-Regular.ttf) format('truetype'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url(/assets/fonts/Inter-SemiBold.ttf) format('truetype'); }
+@font-face { font-family: 'Inter'; font-weight: 700; font-display: swap; src: url(/assets/fonts/Inter-Bold.ttf) format('truetype'); }
+:root {
+  --signal: #009FE3; --signal-dark: #0086C0; --ink: #101820; --ink-2: #18222C; --ink-3: #26323D;
+  --body: #2E3338; --muted: #6B7378; --line: #E3E7EA; --area: #F1F4F6; --sky: #E2F4FD; --orange: #FF7600;
+  --bg: #fff; --text: var(--body); --head: var(--ink); --card: #fff; --soft: var(--area);
+  --on-ink: #F1F4F6; --muted-on-ink: #A9B2B9;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --wrap: 1180px; --radius: 14px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0B1117; --text: #C9D1D7; --head: #F1F4F6; --card: #131C24; --soft: #101820; --line: #26323D; --muted: #8C969D; --sky: #0E2A38; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; font-family: var(--font); font-size: 17px; line-height: 1.6; color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; font-feature-settings: 'tnum' 0; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--signal); }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; border-radius: 4px; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 10; background: var(--signal); color: #fff; padding: 10px 16px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+.skip:focus { top: 12px; }
+.wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 20px; }
+h1, h2, h3 { color: var(--head); line-height: 1.12; margin: 0; letter-spacing: -0.02em; font-weight: 700; }
+h1 { font-size: clamp(38px, 6.2vw, 68px); letter-spacing: -0.035em; }
+h2 { font-size: clamp(30px, 4.2vw, 44px); margin-bottom: 16px; }
+h3 { font-size: 20px; margin-bottom: 6px; letter-spacing: -0.01em; }
+p { margin: 0 0 14px; }
+.kicker { font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; font-size: 13px; color: var(--signal); margin: 0 0 12px; }
+.lead { font-size: clamp(18px, 2vw, 21px); max-width: 680px; }
+.ink { background: var(--ink); color: var(--on-ink); }
+.ink h1, .ink h2, .ink h3 { color: #fff; }
+.hl { color: var(--signal); }
+
+/* Kopf */
+.top { position: sticky; top: 0; z-index: 5; background: rgba(16, 24, 32, 0.95); backdrop-filter: saturate(1.4) blur(8px); color: var(--on-ink); border-bottom: 1px solid var(--ink-3); }
+.top .wrap { display: flex; align-items: center; gap: 24px; min-height: 64px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 700; font-size: 21px; letter-spacing: -0.01em; }
+.mark { width: 30px; height: 30px; }
+.mark .sp { fill: var(--on-ink); }
+.mark .tp { fill: var(--signal); }
+.top nav { margin-left: auto; display: flex; gap: 22px; align-items: center; }
+.top nav a { text-decoration: none; font-weight: 600; font-size: 15px; color: var(--muted-on-ink); }
+.top nav a:hover { color: #fff; }
+@media (max-width: 860px) { .top nav .opt { display: none; } }
+
+/* Knöpfe */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 12px 24px; border-radius: 999px; font-weight: 600; font-size: 17px; text-decoration: none; border: 2px solid transparent; line-height: 1.15; }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn--blue { background: var(--signal); color: #fff; }
+.btn--blue:hover { background: var(--signal-dark); }
+.btn--line { border-color: currentColor; color: inherit; }
+.btn--line:hover { background: rgba(255, 255, 255, 0.08); }
+.btn--sm { min-height: 40px; padding: 8px 18px; font-size: 15px; }
+.top nav a.btn--blue, .top nav a.btn--blue:hover { color: #fff; }
+.ctas { display: flex; flex-wrap: wrap; gap: 14px; margin: 30px 0 22px; }
+
+/* Start */
+.hero { padding: 76px 0 0; overflow: hidden; }
+.hero .lead { color: #D5DCE1; margin: 22px 0 0; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; padding: 0; list-style: none; color: var(--muted-on-ink); font-size: 15px; font-weight: 600; }
+.facts li::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--signal); margin-right: 8px; vertical-align: 2px; }
+.frame { margin-top: 52px; border-radius: 14px 14px 0 0; border: 1px solid var(--ink-3); border-bottom: 0; background: var(--ink-2); padding: 10px 10px 0; }
+.frame .dots { display: flex; gap: 7px; padding: 4px 6px 12px; }
+.frame .dots span { width: 11px; height: 11px; border-radius: 50%; background: var(--ink-3); }
+.frame img { border-radius: 8px 8px 0 0; }
+
+/* Abschnitte */
+section { scroll-margin-top: 72px; }
+.block { padding: 92px 0; }
+.block--soft { background: var(--soft); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 40px 0 0; padding: 0; list-style: none; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 24px 20px; }
+.tile p { margin: 0; color: var(--muted); font-size: 16px; }
+.ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 16px; background: var(--sky); color: var(--signal); }
+.ico svg { width: 24px; height: 24px; }
+.row { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; margin-top: 88px; }
+.row--first { margin-top: 48px; }
+.row--flip { grid-template-columns: 7fr 5fr; }
+.row--flip .txt { order: 2; }
+.row ul { margin: 14px 0 0; padding-left: 20px; color: var(--muted); }
+.row li { margin: 6px 0; }
+.shot { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--card); box-shadow: 0 1px 2px rgba(16, 24, 32, 0.06), 0 24px 60px -28px rgba(16, 24, 32, 0.4); }
+.phones { display: flex; gap: 18px; justify-content: center; }
+.phone { width: 100%; max-width: 300px; border-radius: 34px; border: 9px solid var(--ink-3); overflow: hidden; background: var(--card); box-shadow: 0 24px 60px -28px rgba(16, 24, 32, 0.5); }
+.row > *, .dl > * { min-width: 0; }
+@media (max-width: 620px) { .opt-phone { display: none; } }
+@media (max-width: 980px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .row, .row--flip { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 64px; } .row--flip .txt { order: 0; } .block { padding: 68px 0; } }
+
+/* Formate */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.chips li { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 14px; font-size: 15px; font-weight: 600; color: var(--head); }
+.formats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 40px; }
+.formats > * { min-width: 0; }
+.formats .chips { margin-top: 14px; }
+.formats .tile p { margin-top: 16px; font-size: 15px; }
+.tile--wide { grid-column: 1 / -1; }
+.tile--two { grid-column: span 2; }
+.fmtlist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; margin: 22px 0 0; }
+.fmtlist div { min-width: 0; }
+.fmtlist dt { font-weight: 600; color: var(--head); font-size: 15.5px; }
+.fmtlist dd { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.formats .tile a { color: var(--signal); font-weight: 600; }
+@media (max-width: 980px) { .formats { grid-template-columns: minmax(0, 1fr); } .tile--two { grid-column: auto; } }
+@media (max-width: 620px) { .fmtlist { grid-template-columns: minmax(0, 1fr); } }
+
+/* Installation */
+.dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 40px; }
+.card { background: var(--ink-2); border: 1px solid var(--ink-3); border-radius: var(--radius); padding: 26px; display: flex; flex-direction: column; }
+.card h3 { display: flex; align-items: center; gap: 10px; }
+.card h3 svg { width: 26px; height: 26px; color: var(--signal); flex: none; }
+.card p, .card li { color: var(--muted-on-ink); font-size: 15.5px; }
+.card ol { margin: 4px 0 18px; padding-left: 20px; }
+.card li { margin: 4px 0; }
+.card .btn { margin-top: auto; align-self: flex-start; }
+.store { display: inline-flex; align-items: center; gap: 12px; margin-top: 16px; align-self: flex-start; padding: 8px 18px 8px 12px; border-radius: 12px; border: 2px solid var(--muted-on-ink); color: #fff; text-decoration: none; }
+.store[hidden] { display: none; }
+.store:hover { border-color: var(--signal); }
+.store svg { width: 28px; height: 28px; }
+.store small { display: block; font-size: 12px; color: var(--muted-on-ink); }
+.store b { display: block; font-size: 18px; line-height: 1.1; }
+.meta { font-size: 13.5px; color: var(--muted-on-ink); margin: 10px 0 0; font-variant-numeric: tabular-nums; }
+code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 0.92em; background: rgba(255, 255, 255, 0.08); padding: 1px 6px; border-radius: 5px; }
+.card[hidden] { display: none; }
+@media (min-width: 981px) { .dl:has(> .card:nth-child(4):not([hidden])) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.card code { overflow-wrap: anywhere; }
+@media (max-width: 980px) { .dl { grid-template-columns: minmax(0, 1fr); } }
+
+/* Fair */
+.fair { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 36px; }
+.fair h3 { color: var(--signal); font-size: 18px; }
+.fair p { color: var(--muted); font-size: 16px; }
+@media (max-width: 860px) { .fair { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
+
+/* Fuß */
+footer { padding: 28px 0 36px; font-size: 15px; color: var(--muted-on-ink); background: var(--ink); border-top: 1px solid var(--ink-3); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+footer .grow { flex: 1 1 auto; }
+footer nav { display: flex; gap: 22px; flex-wrap: wrap; }
+footer a { color: var(--on-ink); text-decoration: none; font-weight: 600; }
+footer a:hover { color: var(--signal); }
+</style>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Areole – Startseite">
+      <svg class="mark" viewBox="-1.8 -1.8 35.6 35.6" aria-hidden="true">{{MARK}}</svg>
+      <span>Areole</span>
+    </a>
+    <nav aria-label="Seitenbereiche">
+      <a class="opt" href="#funktionen">Funktionen</a>
+      <a class="opt" href="#packen">Packlisten</a>
+      <a class="opt" href="#formate">Formate</a>
+      <a class="opt" href="#installieren">Installieren</a>
+      <a class="btn btn--blue btn--sm" href="/app/">Im Browser öffnen</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inhalt">
+  <section class="hero ink" aria-labelledby="titel">
+    <div class="wrap">
+      <p class="kicker">Mindmap-App · kostenlos · offen</p>
+      <h1 id="titel">Gedanken ordnen.<br><span class="hl">Am Schreibtisch und unterwegs.</span></h1>
+      <p class="lead">Areole ist eine offene Mindmap-App: Ideen in Sekunden als Map festhalten, Pack- und Checklisten abhaken, Aufgaben mit Gantt und Kanban planen und alles in viele Formate exportieren. Unter Windows und Linux, auf dem Android-Handy und direkt im Browser.</p>
+      <div class="ctas">
+        <a class="btn btn--blue" href="/app/">Im Browser öffnen</a>
+        <a class="btn btn--line" href="#installieren">Herunterladen</a>
+      </div>
+      <ul class="facts" aria-label="Auf einen Blick">
+        <li>Kostenlos</li>
+        <li>Ohne Konto</li>
+        <li>Keine Tracker, keine Werbung</li>
+        <li>Deine Dateien bleiben bei dir</li>
+      </ul>
+      <div class="frame">
+        <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="/assets/img/map_desktop_dunkel-960.webp 960w, /assets/img/map_desktop_dunkel-1600.webp 1600w" sizes="(max-width: 1180px) 100vw, 1140px">
+          <img src="/assets/img/map_desktop_hell-1600.webp" srcset="/assets/img/map_desktop_hell-960.webp 960w, /assets/img/map_desktop_hell-1600.webp 1600w" sizes="(max-width: 1180px) 100vw, 1140px" width="1600" height="1000" alt="Areole mit der Beispiel-Map „Sommerfest 2027“: Hauptthema in der Mitte, Zweige für Ort, Essen, Programm, Helfer, Werbung und Budget mit Fortschritts-Haken, Prioritäten, einer Umrandung, einer Verbindung und einer Notiz in der Seitenleiste." fetchpriority="high">
+        </picture>
+      </div>
+    </div>
+  </section>
+
+  <section id="funktionen" class="block" aria-labelledby="funktionen-titel">
+    <div class="wrap">
+      <p class="kicker">Funktionen</p>
+      <h2 id="funktionen-titel">Alles, was eine Mindmap braucht</h2>
+      <p class="lead">Losdenken statt suchen: Enter für den nächsten Gedanken, Tab für den Unterzweig. Wer schon einmal mit einer Mindmap-Software gearbeitet hat, findet sich sofort zurecht – mit einer ruhigen Oberfläche statt Menüband.</p>
+      <ul class="grid">
+        <li class="tile">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="4.5" cy="5.5" r="1.8"/><circle cx="19.5" cy="5.5" r="1.8"/><circle cx="4.5" cy="18.5" r="1.8"/><circle cx="19.5" cy="18.5" r="1.8"/><path d="m6 7 3.6 3M18 7l-3.6 3M6 17l3.6-3M18 17l-3.6-3"/></svg></div>
+          <h3>Mindmaps schnell erstellen</h3>
+          <p>Tippen, Enter, weiter: Zweige entstehen so schnell, wie du denkst. Dazu Verbindungen, Umrandungen, Anmerkungen, Ziehen &amp; Ablegen und Rückgängig.</p>
+        </li>
+        <li class="tile">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div>
+          <h3>Pack- und Checklisten</h3>
+          <p>Der Abhak-Modus macht aus jeder Map eine Checkliste. Fortschritt je Ast, „nur Offenes“, und aus der alten Reise wird mit einem Klick die neue.</p>
+        </li>
+        <li class="tile">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h8M6 10h10M9 15h12M4 20h7"/></svg></div>
+          <h3>Aufgaben, Gantt, Kanban</h3>
+          <p>Termine, Dauer, Priorität, Ressourcen und Abhängigkeiten am Zweig – dazu Gantt-Diagramm, Zeitplan, Kanban-Tafel und Aufgabenliste.</p>
+        </li>
+        <li class="tile">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></div>
+          <h3>Export in viele Formate</h3>
+          <p>Als Bild, PDF, Word-Dokument, Webseite oder Tabelle – mit Vorschau. Drucken mit Seitenansicht und Kacheln über mehrere Seiten.</p>
+        </li>
+        <li class="tile">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg></div>
+          <h3>Vorlagen</h3>
+          <p>Fertige Vorlagen für Packliste, Projekt, Brainstorming, Wochenplan, Entscheidung und Besprechung – oder die eigene Map als Vorlage speichern.</p>
+        </li>
+        <li class="tile">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="14" height="10" rx="1.5"/><path d="M6 18h6M9 14v4"/><rect x="16" y="9" width="6" height="11" rx="1.5"/></svg></div>
+          <h3>Überall dabei</h3>
+          <p>Windows, Linux, Android und Browser – überall dieselbe App mit denselben Dateien.</p>
+        </li>
+      </ul>
+
+      <div class="row row--first">
+        <div class="txt">
+          <h3>Notizen, Symbole, Tags</h3>
+          <p>Jeder Zweig kann mehr als Text: Notizen mit Formatierung, Links, Anhänge, Bilder, Symbole, Tags und eigene Eigenschaften mit Berechnungen.</p>
+          <ul>
+            <li>Filtern, Suchen &amp; Ersetzen, Gliederungsansicht</li>
+            <li>Zweig fokussieren, Präsentationsmodus</li>
+            <li>Hell und dunkel, mehrere Map-Designs</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="/assets/img/export_desktop_hell-1600.webp" srcset="/assets/img/export_desktop_hell-960.webp 960w, /assets/img/export_desktop_hell-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 660px" width="1600" height="1000" loading="lazy" alt="Der Export-Dialog von Areole: links die Formate von PNG bis CSV, in der Mitte die PDF-Vorschau auf zwei Seiten, rechts Optionen für Papierformat, Ausrichtung und Rand."></div>
+      </div>
+
+      <div class="row row--flip">
+        <div class="txt">
+          <h3>Planen mit Gantt und Kanban</h3>
+          <p>Aus Zweigen mit Terminen wird ein Gantt-Diagramm unter der Map. Balken ziehen verschiebt den Termin, Nachfolger rücken automatisch nach. Die Kanban-Tafel sortiert dieselben Aufgaben nach Fortschritt, Priorität, Ressource oder Tag.</p>
+          <ul>
+            <li>Abhängigkeiten Ende→Anfang und mehr</li>
+            <li>Werktage, Meilensteine, Sammelbalken</li>
+            <li>Auslastung je Ressource</li>
+          </ul>
+        </div>
+        <div class="shot"><img src="/assets/img/gantt_desktop_hell-1600.webp" srcset="/assets/img/gantt_desktop_hell-960.webp 960w, /assets/img/gantt_desktop_hell-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 660px" width="1600" height="1000" loading="lazy" alt="Gantt-Ansicht unter der Map: Aufgaben des Sommerfests mit Start, Fälligkeit und Fortschritt, Balken nach Kalenderwochen im Mai und Juni."></div>
+      </div>
+
+      <div class="row">
+        <div class="txt">
+          <h3>Die Tafel für den Überblick</h3>
+          <p>Wer macht was, was ist offen, was erledigt? Die Kanban-Ansicht zeigt es auf einen Blick – Karten lassen sich zwischen den Spalten verschieben, die Map bleibt die Quelle.</p>
+        </div>
+        <div class="shot"><img src="/assets/img/kanban_desktop_hell-1600.webp" srcset="/assets/img/kanban_desktop_hell-960.webp 960w, /assets/img/kanban_desktop_hell-1600.webp 1600w" sizes="(max-width: 860px) 100vw, 660px" width="1600" height="1000" loading="lazy" alt="Kanban-Ansicht: Spalten „Ohne Status“, „Nicht begonnen“, 25 % und 50 % mit Aufgabenkarten samt Terminen und Ressourcen."></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="packen" class="block block--soft" aria-labelledby="packen-titel">
+    <div class="wrap">
+      <div class="row row--first row--flip">
+        <div class="txt">
+          <p class="kicker">Unterwegs</p>
+          <h2 id="packen-titel">Die Packliste in der Hosentasche</h2>
+          <p>Zu Hause wird die Liste als Map geplant, beim Packen auf dem Handy abgehakt. Tippen auf einen Eintrag setzt den Haken, der Ring am Ast zeigt, wie viel noch fehlt.</p>
+          <ul>
+            <li>Startet auf dem Handy direkt als Checkliste</li>
+            <li>„Nur Offenes“ blendet Erledigtes aus</li>
+            <li>Speichert automatisch, wenn die App in den Hintergrund geht</li>
+            <li>Neue Reise aus alter Reise: alle Haken zurück, neues Jahr im Namen</li>
+          </ul>
+        </div>
+        <div class="phones">
+          <div class="phone">
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="/assets/img/packen_handy_dunkel-720.webp">
+              <img src="/assets/img/packen_handy_hell-720.webp" width="720" height="1558" loading="lazy" alt="Areole auf dem Handy im Abhak-Modus: Packliste „Radtour Ostsee“, 8 von 20 gepackt, abgehakte Einträge durchgestrichen.">
+            </picture>
+          </div>
+          <div class="phone opt-phone">
+            <img src="/assets/img/map_handy_hell-720.webp" width="720" height="1558" loading="lazy" alt="Dieselbe App mit der Map „Sommerfest 2027“ auf dem Handy, unten die Befehlsleiste.">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="formate" class="block" aria-labelledby="format-titel">
+    <div class="wrap">
+      <p class="kicker">Dateien</p>
+      <h2 id="format-titel">Viele Formate, keine Falle</h2>
+      <p class="lead">Areole speichert ganz normale Dateien – auf der Festplatte, auf dem Handy oder in deinem Sync-Ordner. Unter Windows, Linux und Android legt Areole beim Speichern vorher eine Sicherung an, damit nie eine halbe Datei entsteht.</p>
+      <div class="formats">
+        <div class="tile tile--wide">
+          <h3>Öffnen &amp; speichern</h3>
+          <ul class="chips" aria-label="Öffnen und speichern">
+            <li>.areole</li>
+            <li>.mmap</li>
+            <li>XMind</li>
+            <li>FreeMind / Freeplane</li>
+            <li>SimpleMind</li>
+            <li>Obsidian Canvas</li>
+            <li>Mermaid</li>
+            <li>PlantUML</li>
+            <li>OPML</li>
+            <li>Markdown</li>
+            <li>Text</li>
+          </ul>
+          <dl class="fmtlist">
+            <div><dt>.areole</dt><dd>Das eigene, offene Format – hier bleibt alles erhalten. Neue Maps speichert Areole so.</dd></div>
+            <div><dt>.mmap</dt><dd>Verlustfrei zurück, auch Daten, die Areole selbst nicht anzeigt.</dd></div>
+            <div><dt>XMind (.xmind)</dt><dd>Ab XMind 2020 öffnen und speichern, XMind 8 nur öffnen. Weitere Blätter bleiben erhalten, Areole zeigt Blatt 1.</dd></div>
+            <div><dt>FreeMind / Freeplane (.mm)</dt><dd>Bilder liegen als Dateien neben der Map – das klappt nur am PC, nicht auf Android und im Browser. Anhänge kennt das Format nicht.</dd></div>
+            <div><dt>SimpleMind (.smmx)</dt><dd>Ein Symbol je Zweig, Bilder nur als PNG.</dd></div>
+            <div><dt>Obsidian Canvas (.canvas)</dt><dd>Areole liest die Karten als Baum und ordnet sie beim Speichern selbst an. Datei-Karten werden am PC zu Bildern und Anhängen aus dem Vault.</dd></div>
+            <div><dt>Mermaid (.mmd), PlantUML (.puml)</dt><dd>Was der Text nicht zeigt, steht als Kommentar in der Datei (abschaltbar). Bilder und Anhänge gehen nicht.</dd></div>
+            <div><dt>OPML, Markdown, Text</dt><dd>Gliederung mit Haken, Notizen und Links – je nach Format.</dd></div>
+          </dl>
+          <p>Bevor Areole in ein Format speichert, das nicht alles aufnehmen kann, zeigt es genau, was fehlen würde – und bietet .areole an.</p>
+        </div>
+        <div class="tile">
+          <h3>Exportieren</h3>
+          <ul class="chips" aria-label="Exportieren">
+            <li>PNG</li>
+            <li>SVG</li>
+            <li>PDF</li>
+            <li>Word (.docx)</li>
+            <li>HTML</li>
+            <li>CSV</li>
+          </ul>
+          <p>Mit Vorschau, Papierformat und Rand. Die CSV-Datei bringt die Aufgaben in die Tabellenkalkulation.</p>
+        </div>
+        <div class="tile tile--two">
+          <h3>Offen: .areole</h3>
+          <p>.areole ist das eigene Format von Areole – ein ZIP mit lesbarem JSON, Bildern und Anhängen. Die Beschreibung ist frei nutzbar (CC BY 4.0), samt JSON-Schema. Andere Programme können es lesen und schreiben, und ältere wie neuere Areole-Versionen lassen Daten, die sie nicht kennen, unverändert stehen.</p>
+          <p><a href="/format/">Zur Spezifikation von .areole</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="installieren" class="block ink" aria-labelledby="installieren-titel">
+    <div class="wrap">
+      <p class="kicker">Installieren · Version {{VERSION}}</p>
+      <h2 id="installieren-titel">Gleich loslegen</h2>
+      <p class="lead" style="color:#D5DCE1">Areole gibt es für Windows, Linux, Android und im Browser – überall dieselbe App mit denselben Dateien.</p>
+      <div class="dl">
+        <div class="card">
+          <h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>Windows</h3>
+          <!-- Schritte, Hinweis und Knopf hängen am Dateityp ({{WIN_FILE}}: .zip oder
+               später Areole-Setup-<version>.exe), gesetzt von build_site.py. -->
+          {{WIN_STEPS}}
+          <a class="btn btn--blue" href="/downloads/{{WIN_FILE}}" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>{{WIN_BUTTON}}</a>
+          <p class="meta">{{WIN_FILE}} · {{WIN_SIZE}}</p>
+          <!-- Zweiter Link: ZIP ohne Installation (build_site.py --zip). -->
+          <p class="meta" {{ZIP_HIDDEN}}>Ohne Installation: <a href="/downloads/{{ZIP_FILE}}" download>ZIP (portabel)</a> · {{ZIP_SIZE}}</p>
+        </div>
+        <div class="card">
+          <h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 3.3a.5.5 0 0 1 .7.1l1.3 2.1a7.4 7.4 0 0 1 5.6 0l1.3-2.1a.5.5 0 1 1 .8.5l-1.2 2A6.7 6.7 0 0 1 19 11H5a6.7 6.7 0 0 1 3.3-5.1l-1.2-2a.5.5 0 0 1 .1-.6M9 8.2a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8m6 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8M5 12h14v6.5a1.5 1.5 0 0 1-1.5 1.5H16v2.3a1.2 1.2 0 0 1-2.4 0V20h-3.2v2.3a1.2 1.2 0 0 1-2.4 0V20H6.5A1.5 1.5 0 0 1 5 18.5z"/></svg>Android</h3>
+          <p>Für Android 7.0 und neuer. Die App ist signiert und kommt direkt von hier.</p>
+          <ol>
+            <li>APK auf dem Handy herunterladen</li>
+            <li>Öffnen und „Installieren“ tippen – beim ersten Mal fragt Android, ob der Browser Apps installieren darf</li>
+            <li>Maps aus Downloads, Drive oder Mail mit Areole öffnen</li>
+          </ol>
+          <a class="btn btn--blue" href="/downloads/{{APK_FILE}}" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>APK herunterladen</a>
+          <p class="meta">{{APK_FILE}} · {{APK_SIZE}}</p>
+          <!-- Google Play: erscheint, sobald build_site.py --play <URL> bekommt. -->
+          <a class="store" href="{{PLAY_URL}}" {{PLAY_HIDDEN}}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00D7FE" d="M3.6 2.3 13.4 12l-9.8 9.7a1.6 1.6 0 0 1-.6-1.3V3.6c0-.5.2-1 .6-1.3"/><path fill="#FFCE00" d="m16.7 15.3-3.3-3.3 3.3-3.3 3.8 2.2c1 .6 1 1.6 0 2.2z"/><path fill="#FF3A44" d="M16.7 15.3 13.4 12l-9.8 9.7c.4.4 1 .4 1.7.1z"/><path fill="#00F076" d="M16.7 8.7 5.3 2.2c-.7-.4-1.3-.3-1.7.1L13.4 12z"/></svg><span><small>Jetzt bei</small><b>Google Play</b></span></a>
+        </div>
+        <!-- linux-karte -->
+        <!-- Linux: build_site.py --deb/--tgz (ohne .deb ausgeblendet), Snap-Abzeichen erst mit --snap <URL>. -->
+        <div class="card" {{LINUX_HIDDEN}}>
+          <h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c-2.4 0-3.9 1.9-3.9 4.4 0 1.5-.5 2.5-1.5 3.9C5.5 12.2 4.3 14 4.3 16.4c0 1.3.4 2.4 1.1 3.3h13.2c.7-.9 1.1-2 1.1-3.3 0-2.4-1.2-4.2-2.3-5.9-1-1.4-1.5-2.4-1.5-3.9 0-2.5-1.5-4.4-3.9-4.4"/><path fill="#16212B" d="M12 9.6c-2 0-3.4 2.3-3.4 5.1s1.4 4.8 3.4 4.8 3.4-2 3.4-4.8-1.4-5.1-3.4-5.1"/><circle cx="10.6" cy="6.4" r=".9" fill="#16212B"/><circle cx="13.4" cy="6.4" r=".9" fill="#16212B"/><path fill="#FFB020" d="M10.6 7.9h2.8L12 9.3zM4.6 19.2c.6-1 2.3-1.3 3.4-.6.9.6.8 2-.2 2.6-1 .6-2.6.6-3.2-.3-.2-.5-.2-1.1 0-1.7m14.8 0c-.6-1-2.3-1.3-3.4-.6-.9.6-.8 2 .2 2.6 1 .6 2.6.6 3.2-.3.2-.5.2-1.1 0-1.7"/></svg>Linux</h3>
+          <p>Für Ubuntu ab 24.04 und Debian ab 13 (64 Bit). Andere Distributionen nehmen das Archiv.</p>
+          <ol>
+            <li>.deb herunterladen</li>
+            <li>Im Download-Ordner ein Terminal öffnen: <code>sudo apt install ./{{DEB_FILE}}</code></li>
+            <li>Areole steht im Anwendungsmenü, .areole-Dateien öffnen direkt, .mmap und die anderen Formate über „Öffnen mit → Areole Mindmap“</li>
+          </ol>
+          <a class="btn btn--blue" href="/downloads/{{DEB_FILE}}" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>.deb herunterladen</a>
+          <p class="meta">{{DEB_FILE}} · {{DEB_SIZE}}</p>
+          <p class="meta" {{TGZ_HIDDEN}}>Andere Distributionen: <a href="/downloads/{{TGZ_FILE}}" download>tar.gz</a> · {{TGZ_SIZE}} – entpacken, <code>./install.sh</code></p>
+          <!-- Snap Store: erscheint, sobald build_site.py --snap <URL> bekommt. -->
+          <a class="store" href="{{SNAP_URL}}" {{SNAP_HIDDEN}}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#82BEA0" d="M4 3.5 13.6 8 9.8 9.9z"/><path fill="#E95420" d="M4 3.5 9.8 9.9 7.9 20.5z"/><path fill="#fff" d="m13.6 8 6.4-1.6-10.2 3.5z"/><path fill="#FFB020" d="m9.8 9.9 10.2-3.5L7.9 20.5z"/></svg><span><small>Jetzt im</small><b>Snap Store</b></span></a>
+        </div>
+        <!-- /linux-karte -->
+        <div class="card">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Im Browser</h3>
+          <p>Ohne Installation, in Chrome, Edge, Firefox oder Safari auf dem Rechner.</p>
+          <ol>
+            <li>„Im Browser öffnen“ – Beispiel ansehen oder neue Map anlegen</li>
+            <li>Eigene Datei über „Öffnen …“ wählen oder einfach ins Fenster ziehen</li>
+            <li>Speichern lädt die Datei herunter</li>
+          </ol>
+          <p>Die Dateien verlassen dabei deinen Rechner nicht – Areole läuft komplett im Browser.</p>
+          <a class="btn btn--blue" href="/app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>Im Browser öffnen</a>
+          <p class="meta">areole.intsode.com/app</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="fair-titel">
+    <div class="wrap">
+      <p class="kicker">Ohne Haken</p>
+      <h2 id="fair-titel">Fair gebaut</h2>
+      <div class="fair">
+        <div>
+          <h3>Keine Tracker</h3>
+          <p>Keine Analyse-Dienste, keine Werbung, keine Schriften oder Skripte von fremden Servern – auch nicht auf dieser Seite.</p>
+        </div>
+        <div>
+          <h3>Kein Konto, keine Cloud</h3>
+          <p>Areole speichert dort, wo du es willst: auf der Festplatte, im Download-Ordner des Handys oder in deinem eigenen Sync-Ordner.</p>
+        </div>
+        <div>
+          <h3>Offene Formate</h3>
+          <p>Deine Maps sind normale Dateien, die auch andere Programme lesen – von XMind und Freeplane über OPML und Markdown bis .mmap. Das eigene Format <a href="/format/">.areole</a> ist offen beschrieben. Areole sperrt nichts ein.</p>
+        </div>
+      </div>
+      <div class="ctas">
+        <a class="btn btn--blue" href="/app/">Jetzt Map anlegen</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="grow">Areole · ein Projekt von INTSODE · Version {{VERSION}}</span>
+    <nav aria-label="Rechtliches und Links">
+      <a href="/app/">Web-App</a>
+      <a href="https://intsode.com/ueber-uns/">Impressum</a>
+      <a href="/datenschutz/">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

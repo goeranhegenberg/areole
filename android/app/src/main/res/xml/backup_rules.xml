@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android bis 11 (Auto-Backup): dieselbe Auswahl wie data_extraction_rules.xml. -->
+<full-backup-content>
+    <include domain="file" path="Vorlagen" />
+    <include domain="file" path="Map-Teile" />
+</full-backup-content>

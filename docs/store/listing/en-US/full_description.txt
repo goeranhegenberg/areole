@@ -1,0 +1,47 @@
+Areole is an open mind map app: capture ideas quickly as a map, tick off packing lists and checklists, plan tasks with Gantt and Kanban and export to many formats. Start a map at your desk and keep working on it on your phone.
+
+Please note: the app interface is currently available in German only.
+
+Your files stay with you
+• Opens and saves .mmap, XMind, FreeMind/Freeplane, SimpleMind, Obsidian Canvas, Mermaid, PlantUML, OPML, Markdown and plain text – .mmap losslessly, including what the app does not display
+• Its own openly documented format .areole keeps everything
+• Before saving, Areole shows what a format cannot hold
+• Open and save through the Android file picker: internal storage, SD card and cloud storage
+• "Open with" and "Share" from email, messengers and file managers
+• Saves back to the same file and keeps a backup copy first
+• Saves automatically when you leave the app
+• "Recent files" with their location
+
+Edit mind maps
+• Add, move, collapse and expand topics
+• Formatted notes, links, attachments, images and tags on each topic
+• Markers for priority and progress, tasks with dates and resources
+• Relationships, boundaries and callouts
+• Map themes, numbering and sorting
+• Templates for new maps
+
+Checklists and packing lists
+• Check-off mode turns a map into a checklist you tick with your thumb
+• Progress per branch at a glance, optionally only what is still open
+• Packing lists open directly as a checklist on your phone
+
+Views
+• Outline, filter, find and replace
+• Focus on a topic and full-screen presentation
+• Gantt, schedule, Kanban and task list
+
+Export and print
+• PNG, SVG, PDF, Word, HTML, Markdown, OPML, plain text and CSV
+• Print with page preview through the Android print service
+
+Made for phones and tablets
+• Long-press a topic to open its menu
+• Pinch to zoom
+• Portrait and landscape, light and dark
+
+Privacy
+Areole needs no account and no server. The app has no internet permission and contains no ads, no trackers and no analytics. Your maps stay on your device or in the storage you choose.
+
+Areole is also available for Windows, Linux and in the browser: areole.intsode.com
+
+Questions or ideas? Write to info@intsode.com.

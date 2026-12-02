@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Version=1.5
+Name=Areole Mindmap
+GenericName=Mind Map Editor
+GenericName[de]=Mindmap-Editor
+Comment=Mind maps and checklists: .areole, .mmap, XMind, Freeplane and more
+Comment[de]=Mindmaps und Checklisten: .areole, .mmap, XMind, Freeplane und mehr
+Exec=@EXEC@ %F
+Icon=@ICON@
+Terminal=false
+Categories=Office;ProjectManagement;
+Keywords=mindmap;mind map;checklist;packing list;outline;gantt;kanban;mmap;areole;xmind;freeplane;freemind;simplemind;canvas;mermaid;plantuml;opml;
+Keywords[de]=Mindmap;Checkliste;Packliste;Gliederung;Gantt;Kanban;mmap;areole;xmind;freeplane;freemind;simplemind;canvas;mermaid;plantuml;opml;
+MimeType=application/vnd.intsode.areole+zip;@MIME@;application/vnd.xmind.workbook;application/x-freemind;application/x-simplemind;application/x-jsoncanvas;text/vnd.mermaid;text/vnd.plantuml;text/x-opml+xml;text/markdown;
+StartupNotify=true
+StartupWMClass=com.intsode.areole
+SingleMainWindow=true

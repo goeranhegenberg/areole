@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: Cloud-Sicherung und Gerätewechsel. Nur eigene Vorlagen und
+     Map-Teile (getApplicationSupportDirectory = files/). Nicht gesichert:
+     „Zuletzt geöffnet" (SharedPreferences, SAF-URIs gelten auf einem neuen
+     Gerät nicht), Sicherungskopien (files/backups), Eingang (app_flutter/),
+     Cache. Beschrieben in der Datenschutzerklärung (areole.intsode.com/datenschutz/). -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="Vorlagen" />
+        <include domain="file" path="Map-Teile" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="Vorlagen" />
+        <include domain="file" path="Map-Teile" />
+    </device-transfer>
+</data-extraction-rules>

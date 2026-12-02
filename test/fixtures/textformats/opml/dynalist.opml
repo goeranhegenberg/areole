@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<opml version="2.0">
+  <head>
+    <title>Garten</title>
+    <expansionState>0,3</expansionState>
+  </head>
+  <body>
+    <outline text="Beete" note="Alte Notiz-Schreibweise" colorLabel="2">
+      <outline text="Tomaten" complete="true" checkbox="true"/>
+      <outline text="Bohnen" checkbox="true"/>
+    </outline>
+    <outline text="Werkzeug">
+      <outline text="Spaten"/>
+    </outline>
+    <outline text="Kompost">
+      <outline text="Umsetzen"/>
+    </outline>
+  </body>
+</opml>

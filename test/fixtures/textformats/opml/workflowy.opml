@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<opml version="2.0">
+  <head>
+    <ownerEmail>
+      garten@example.org
+    </ownerEmail>
+  </head>
+  <body>
+    <outline text="Garten" >
+      <outline text="Beete" _note="Im Frühjahr anlegen&#10;zweite Zeile" >
+        <outline text="Tomaten" _complete="true" />
+        <outline text="Bohnen #gemuese" _mirrorRoot="abc" />
+      </outline>
+      <outline text="&lt;b&gt;Werkzeug&lt;/b&gt;" />
+    </outline>
+  </body>
+</opml>

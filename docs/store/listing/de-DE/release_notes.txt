@@ -1,0 +1,6 @@
+Neu in Version 1.1:
+• Öffnet und speichert XMind, FreeMind/Freeplane, SimpleMind, Obsidian Canvas, Mermaid und PlantUML
+• Eigenes offenes Format .areole – Standard für neue Maps, nichts geht verloren
+• Hinweis beim Öffnen, wenn eine Datei mehr enthält, als Areole anzeigt
+• Vor dem Speichern zeigt Areole, was ein Format nicht aufnehmen kann
+• Die Zurück-Taste fragt nach, bevor ungespeicherte Änderungen verloren gehen

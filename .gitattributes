@@ -1,0 +1,15 @@
+# Dateien des .mmap-Formats und die Beispiel-Lock-Datei Byte für Byte lassen
+# (keine Zeilenenden-Umwandlung; der Lock hat CRLF nach der XML-Deklaration).
+*.mmap binary
+*.mmat binary
+*.mmmp binary
+*.bin binary
+# Shell-Skripte und Linux-Paketdateien immer mit LF (laufen im Linux-Container).
+*.sh text eol=lf
+tool/linux/** text eol=lf
+tool/linux/**/*.png binary
+snap/** text eol=lf
+*.areole binary
+*.ico binary
+*.smmx binary
+*.xmind binary

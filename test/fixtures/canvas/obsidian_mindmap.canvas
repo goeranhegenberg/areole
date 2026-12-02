@@ -1,0 +1,26 @@
+{
+	"nodes":[
+		{"id":"grp1","type":"group","x":300,"y":-330,"width":640,"height":300,"color":"4","label":"Zum Packen"},
+		{"id":"root","type":"text","text":"# Urlaub 2027","x":-150,"y":-40,"width":300,"height":80},
+		{"id":"packen","type":"text","text":"Packen","x":330,"y":-200,"width":160,"height":60,"color":"4"},
+		{"id":"zelt","type":"text","text":"Zelt","x":600,"y":-300,"width":140,"height":60},
+		{"id":"schlafsack","type":"text","text":"Schlafsack\n\nder **warme**, nicht der dünne","x":600,"y":-200,"width":300,"height":120},
+		{"id":"anreise","type":"text","text":"Anreise","x":330,"y":150,"width":160,"height":60},
+		{"id":"bahn","type":"text","text":"Bahn ab Leipzig","x":600,"y":150,"width":200,"height":60},
+		{"id":"unterkunft","type":"text","text":"Unterkunft\n\n- Hütte\n- Zeltplatz","x":-500,"y":140,"width":220,"height":120},
+		{"id":"ideen","type":"text","text":"Ideen","x":-500,"y":-200,"width":160,"height":60,"color":"#ff8800"},
+		{"id":"link1","type":"link","url":"https://jsoncanvas.org","x":-900,"y":-260,"width":300,"height":180},
+		{"id":"lose","type":"text","text":"Lose Notiz","x":-150,"y":400,"width":200,"height":60,"color":"6"}
+	],
+	"edges":[
+		{"id":"e1","fromNode":"root","fromSide":"right","toNode":"packen","toSide":"left"},
+		{"id":"e2","fromNode":"root","fromSide":"right","toNode":"anreise","toSide":"left"},
+		{"id":"e3","fromNode":"root","fromSide":"left","toNode":"unterkunft","toSide":"right"},
+		{"id":"e4","fromNode":"root","fromSide":"left","toNode":"ideen","toSide":"right"},
+		{"id":"e5","fromNode":"packen","fromSide":"right","toNode":"zelt","toSide":"left"},
+		{"id":"e6","fromNode":"packen","fromSide":"right","toNode":"schlafsack","toSide":"left"},
+		{"id":"e7","fromNode":"anreise","fromSide":"right","toNode":"bahn","toSide":"left"},
+		{"id":"e8","fromNode":"ideen","fromSide":"left","toNode":"link1","toSide":"right"},
+		{"id":"e9","fromNode":"anreise","fromSide":"left","toNode":"unterkunft","toSide":"right","color":"2","label":"vorher buchen"}
+	]
+}
