@@ -145,6 +145,18 @@ code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-siz
 @media (min-width: 981px) { .dl--two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .card code { overflow-wrap: anywhere; }
 @media (max-width: 980px) { .dl { grid-template-columns: minmax(0, 1fr); } }
+/* Erkanntes System (Skript am Ende): passende Karte oben, die übrigen aufklappbar.
+   Ohne Skript bleiben alle Karten wie oben sichtbar. */
+.dl-pick { margin-top: 40px; max-width: 640px; }
+.dl-pick .kicker { margin-bottom: 12px; }
+.dl-pick .card { border-color: var(--signal); box-shadow: 0 0 0 1px var(--signal); }
+.dl-more { margin-top: 28px; }
+.dl-more > summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 20px; border: 1px solid var(--ink-3); border-radius: 24px; color: var(--on-ink); font-weight: 600; font-size: 15.5px; cursor: pointer; list-style: none; }
+.dl-more > summary::-webkit-details-marker { display: none; }
+.dl-more > summary::after { content: ''; flex: none; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+.dl-more[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.dl-more > summary:hover { border-color: var(--signal); }
+.dl-more > .dl { margin-top: 22px; }
 
 /* Fair */
 .fair { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 36px; }
@@ -188,7 +200,7 @@ footer a:hover { color: var(--signal); }
       <p class="lead">Areole ist eine offene Mindmap-App: Ideen in Sekunden als Map festhalten, Pack- und Checklisten abhaken, Aufgaben mit Gantt und Kanban planen und alles in viele Formate exportieren. Unter Windows, macOS und Linux, auf dem Android-Handy und direkt im Browser.</p>
       <div class="ctas">
         <a class="btn btn--blue" href="/app/">Im Browser öffnen</a>
-        <a class="btn btn--line" href="#installieren">Herunterladen</a>
+        <a class="btn btn--line" href="#installieren" id="cta-download">Herunterladen</a>
       </div>
       <ul class="facts" aria-label="Auf einen Blick">
         <li>Kostenlos</li>
@@ -368,8 +380,8 @@ footer a:hover { color: var(--signal); }
       <p class="kicker">Installieren · Version {{VERSION}}</p>
       <h2 id="installieren-titel">Gleich loslegen</h2>
       <p class="lead" style="color:#D5DCE1">Areole gibt es für Windows, macOS, Linux, Android und im Browser – überall dieselbe App mit denselben Dateien.</p>
-      <div class="{{DL_CLASS}}">
-        <div class="card">
+      <div class="{{DL_CLASS}}" id="downloads-alle">
+        <div class="card" data-os="windows">
           <h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>Windows</h3>
           <!-- Schritte, Hinweis und Knopf hängen am Dateityp ({{WIN_FILE}}: .zip oder
                später Areole-Setup-<version>.exe), gesetzt von build_site.py. -->
@@ -381,7 +393,7 @@ footer a:hover { color: var(--signal); }
         </div>
         <!-- mac-karte -->
         <!-- macOS: build_site.py --dmg (ohne .dmg ausgeblendet), gebaut mit tool/macos/package.sh. -->
-        <div class="card" {{MAC_HIDDEN}}>
+        <div class="card" data-os="macos" {{MAC_HIDDEN}}>
           <h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.5-1-2.5-3.7M14.2 5.8c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3"/></svg>macOS</h3>
           <p>Für macOS 12 und neuer, auf Apple Silicon und Intel.</p>
           <ol>
@@ -395,7 +407,7 @@ footer a:hover { color: var(--signal); }
         <!-- /mac-karte -->
         <!-- linux-karte -->
         <!-- Linux: build_site.py --deb/--tgz (ohne .deb ausgeblendet), Snap-Abzeichen erst mit --snap <URL>. -->
-        <div class="card" {{LINUX_HIDDEN}}>
+        <div class="card" data-os="linux" {{LINUX_HIDDEN}}>
           <h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c-2.4 0-3.9 1.9-3.9 4.4 0 1.5-.5 2.5-1.5 3.9C5.5 12.2 4.3 14 4.3 16.4c0 1.3.4 2.4 1.1 3.3h13.2c.7-.9 1.1-2 1.1-3.3 0-2.4-1.2-4.2-2.3-5.9-1-1.4-1.5-2.4-1.5-3.9 0-2.5-1.5-4.4-3.9-4.4"/><path fill="#16212B" d="M12 9.6c-2 0-3.4 2.3-3.4 5.1s1.4 4.8 3.4 4.8 3.4-2 3.4-4.8-1.4-5.1-3.4-5.1"/><circle cx="10.6" cy="6.4" r=".9" fill="#16212B"/><circle cx="13.4" cy="6.4" r=".9" fill="#16212B"/><path fill="#FFB020" d="M10.6 7.9h2.8L12 9.3zM4.6 19.2c.6-1 2.3-1.3 3.4-.6.9.6.8 2-.2 2.6-1 .6-2.6.6-3.2-.3-.2-.5-.2-1.1 0-1.7m14.8 0c-.6-1-2.3-1.3-3.4-.6-.9.6-.8 2 .2 2.6 1 .6 2.6.6 3.2-.3.2-.5.2-1.1 0-1.7"/></svg>Linux</h3>
           <p>Für Ubuntu ab 24.04 und Debian ab 13 (64 Bit). Andere Distributionen nehmen das Archiv.</p>
           <ol>
@@ -410,7 +422,7 @@ footer a:hover { color: var(--signal); }
           <a class="store" href="{{SNAP_URL}}" {{SNAP_HIDDEN}}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#82BEA0" d="M4 3.5 13.6 8 9.8 9.9z"/><path fill="#E95420" d="M4 3.5 9.8 9.9 7.9 20.5z"/><path fill="#fff" d="m13.6 8 6.4-1.6-10.2 3.5z"/><path fill="#FFB020" d="m9.8 9.9 10.2-3.5L7.9 20.5z"/></svg><span><small>Jetzt im</small><b>Snap Store</b></span></a>
         </div>
         <!-- /linux-karte -->
-        <div class="card">
+        <div class="card" data-os="android">
           <h3><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 3.3a.5.5 0 0 1 .7.1l1.3 2.1a7.4 7.4 0 0 1 5.6 0l1.3-2.1a.5.5 0 1 1 .8.5l-1.2 2A6.7 6.7 0 0 1 19 11H5a6.7 6.7 0 0 1 3.3-5.1l-1.2-2a.5.5 0 0 1 .1-.6M9 8.2a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8m6 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8M5 12h14v6.5a1.5 1.5 0 0 1-1.5 1.5H16v2.3a1.2 1.2 0 0 1-2.4 0V20h-3.2v2.3a1.2 1.2 0 0 1-2.4 0V20H6.5A1.5 1.5 0 0 1 5 18.5z"/></svg>Android</h3>
           <p>Für Android 7.0 und neuer. Die App ist signiert und kommt direkt von hier.</p>
           <ol>
@@ -423,7 +435,7 @@ footer a:hover { color: var(--signal); }
           <!-- Google Play: erscheint, sobald build_site.py --play <URL> bekommt. -->
           <a class="store" href="{{PLAY_URL}}" {{PLAY_HIDDEN}}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00D7FE" d="M3.6 2.3 13.4 12l-9.8 9.7a1.6 1.6 0 0 1-.6-1.3V3.6c0-.5.2-1 .6-1.3"/><path fill="#FFCE00" d="m16.7 15.3-3.3-3.3 3.3-3.3 3.8 2.2c1 .6 1 1.6 0 2.2z"/><path fill="#FF3A44" d="M16.7 15.3 13.4 12l-9.8 9.7c.4.4 1 .4 1.7.1z"/><path fill="#00F076" d="M16.7 8.7 5.3 2.2c-.7-.4-1.3-.3-1.7.1L13.4 12z"/></svg><span><small>Jetzt bei</small><b>Google Play</b></span></a>
         </div>
-        <div class="card">
+        <div class="card" data-os="web">
           <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Im Browser</h3>
           <p>Ohne Installation, in Chrome, Edge, Firefox oder Safari auf dem Rechner.</p>
           <ol>
@@ -475,5 +487,42 @@ footer a:hover { color: var(--signal); }
     </nav>
   </div>
 </footer>
+<script>
+/* Download passend zum Betriebssystem vorschlagen (nur hier auf der Seite, nichts
+   wird gesendet oder gespeichert). Ohne Skript bleiben alle Karten sichtbar. */
+(function () {
+  var ua = navigator.userAgent || '';
+  var plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  var touchMac = /mac/i.test(plat) && navigator.maxTouchPoints > 1; // iPad gibt sich als Mac aus
+  var os = /android/i.test(ua) ? 'android'
+    : (/iphone|ipad|ipod/i.test(ua) || touchMac || /cros/i.test(ua)) ? 'web'
+    : (/win/i.test(plat) || /windows/i.test(ua)) ? 'windows'
+    : (/mac/i.test(plat) || /mac os x/i.test(ua)) ? 'macos'
+    : (/linux/i.test(plat) || /linux/i.test(ua)) ? 'linux' : '';
+  var grid = document.getElementById('downloads-alle');
+  var card = os && grid && grid.querySelector('.card[data-os="' + os + '"]:not([hidden])');
+  if (!card) return;
+  var pick = document.createElement('div');
+  pick.className = 'dl-pick';
+  var label = document.createElement('p');
+  label.className = 'kicker';
+  label.textContent = 'Passend für dein Gerät';
+  pick.appendChild(label);
+  grid.parentNode.insertBefore(pick, grid);
+  pick.appendChild(card);
+  var rest = [].slice.call(grid.querySelectorAll('.card:not([hidden]) h3')).map(function (h) { return h.textContent.trim(); });
+  var more = document.createElement('details');
+  more.className = 'dl-more';
+  var summary = document.createElement('summary');
+  summary.textContent = 'Andere Systeme: ' + rest.join(' · ');
+  more.appendChild(summary);
+  grid.parentNode.insertBefore(more, grid);
+  more.appendChild(grid);
+  grid.classList.toggle('dl--two', rest.length === 4 || rest.length === 2);
+  var cta = document.getElementById('cta-download');
+  var names = { windows: 'Windows', macos: 'macOS', linux: 'Linux', android: 'Android' };
+  if (cta && names[os]) cta.textContent = 'Für ' + names[os] + ' herunterladen';
+})();
+</script>
 </body>
 </html>
