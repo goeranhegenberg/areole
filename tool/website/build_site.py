@@ -13,7 +13,7 @@ Eingaben:
 Ausgabe: build/website/{index.html, datenschutz/, privacy/, format/, robots.txt, assets/...}
 
   python tool/website/build_site.py --version 1.0.0 --win Areole-Setup-1.0.0.exe \
-      --zip Areole-1.0.0-windows-x64.zip --apk areole-1.0.0.apk
+      --zip Areole-1.0.0-windows-x64.zip --apk areole-1.0.0.apk [--dmg Areole-1.0.0-macos.dmg]
 
 Prüft am Ende, dass keine Herstellernamen fremder Mindmap-Programme in den
 Texten der Seite stehen (sonst Abbruch).
@@ -31,6 +31,7 @@ from pathlib import Path
 from PIL import Image
 
 import linux_card
+import mac_card
 
 REPO = Path(__file__).resolve().parents[2]
 SITE = REPO / 'tool' / 'website' / 'site'
@@ -282,6 +283,9 @@ def main() -> None:
     ap.add_argument('--deb-size', default='')
     ap.add_argument('--tgz-size', default='')
     ap.add_argument('--snap', default='', help='Snap-Store-Link (leer = Abzeichen ausgeblendet)')
+    # macOS-Karte (mac_card.py): ohne .dmg (Datei oder Größe) ausgeblendet.
+    ap.add_argument('--dmg', default='', help='.dmg unter downloads/ (leer = Areole-<v>-macos.dmg)')
+    ap.add_argument('--dmg-size', default='')
     args = ap.parse_args()
 
     out = Path(args.out)
@@ -322,7 +326,11 @@ def main() -> None:
         'APK_SIZE': args.apk_size or human_size(downloads / args.apk),
         **linux_card.values(args.version, args.deb, args.tgz, args.snap, downloads, human_size,
                             args.deb_size, args.tgz_size),
+        **mac_card.values(args.version, args.dmg, downloads, human_size, args.dmg_size),
     }
+    # Download-Raster: 3 Spalten, bei genau 4 sichtbaren Karten 2 (sonst bliebe eine allein).
+    visible = 3 + (values['LINUX_HIDDEN'] == '') + (values['MAC_HIDDEN'] == '')
+    values['DL_CLASS'] = 'dl dl--two' if visible == 4 else 'dl'
     for key, value in values.items():
         html = html.replace('{{' + key + '}}', value)
     left = re.findall(r'\{\{\w+\}\}', html)

@@ -1475,7 +1475,7 @@ Dart in `lib/features/mobile/` (`android_files.dart`, `android_file_service.dart
 
 **Live:** https://areole.intsode.com/ (Projektseite) · `/app/` (Flutter-Web) · `/downloads/`
 (`Areole-Setup-<v>.exe` = Installer, `Areole-<v>-windows-x64.zip` = „portabel", `areole-<v>.apk`,
-`areole_<v>_amd64.deb`, `areole-<v>-linux-x64.tar.gz` – Linux siehe §10). Vorerst **noindex** (Meta, `X-Robots-Tag`,
+`areole_<v>_amd64.deb`, `areole-<v>-linux-x64.tar.gz` – Linux siehe §10, `Areole-<v>-macos.dmg` – macOS siehe §12). Vorerst **noindex** (Meta, `X-Robots-Tag`,
 `robots.txt` Disallow), bis Göran die Veröffentlichung freigibt. Quellcode öffentlich (MIT) unter https://github.com/goeranhegenberg/areole
 (seit 2026-12-02, Link im Fuß der Seite).
 Impressum verlinkt auf https://intsode.com/ueber-uns/ (dort steht das INTSODE-Impressum; /kontakt/ ist nur das
@@ -1900,3 +1900,10 @@ Datenschutz & Sicherheit, steht in der LIESMICH). Mit Developer ID: `AREOLE_SIGN
   `debugDefaultTargetPlatformOverride`), nicht im Browser. Test `test/shell/platform_keys_test.dart`. ⌘H/⌘Q/⌘M
   bleiben beim System.
 - App-Icon: `python tool/icon/make_icon.py macos` (Apple-Raster: Fläche 824/1024, Schatten).
+- **Website** (§8): `tool/website/deploy_mac.sh` (Bash, auf dem Mac, Ziel `$AREOLE_SERVER`) lädt die DMG nach
+  `/downloads/` (nichts wird gelöscht, vorher/nachher geprüft, SHA-256 verglichen) und baut die Seite wie
+  `deploy_website.ps1 -SiteOnly` neu; `--site-only` ohne Upload, `--skip-upload` nur lokal. macOS-Karte
+  `<!-- mac-karte -->` in `tool/website/site/index.html`, Werte aus `tool/website/mac_card.py` (`build_site.py --dmg`),
+  ohne DMG ausgeblendet. Reihenfolge der Karten: Windows, macOS, Linux, Android, Browser; bei genau 4 sichtbaren setzt
+  `build_site.py` `dl--two` (2 Spalten). `deploy_website.ps1` liest die DMG bei `-SiteOnly` vom Server und übernimmt
+  sie beim vollen Deploy per Hardlink, wenn keine lokale DMG unter `build\macos\packages` liegt.

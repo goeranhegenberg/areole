@@ -134,6 +134,12 @@ New-Item -ItemType Directory -Force -Path $downloads | Out-Null
 # Linux-Pakete aus tool\linux\build_linux.ps1 (Docker auf dem Build-Server).
 $linuxPkgs = Join-Path $repo 'build\linux\packages'
 $linuxFiles = @("areole_${version}_amd64.deb", "areole-$version-linux-x64.tar.gz") | Where-Object { Test-Path (Join-Path $linuxPkgs $_) }
+# macOS-DMG entsteht auf einem Mac (tool/macos/package.sh, hochgeladen mit tool/website/deploy_mac.sh).
+# Liegt sie hier nicht, uebernimmt der volle Deploy die DMG, die schon auf dem Server liegt.
+$macPkgs = Join-Path $repo 'build\macos\packages'
+$macFiles = @(@("Areole-$version-macos.dmg") | Where-Object { Test-Path (Join-Path $macPkgs $_) })
+$inv = [Globalization.CultureInfo]::InvariantCulture
+$size = { param([long]$b) $mb = $b / 1MB; ($(if ($mb -ge 10) { $mb.ToString('0', $inv) } else { $mb.ToString('0.0', $inv) }) -replace '\.', ',') + ' MB' }
 # -LinuxOnly: Pakete hochladen (tool\website\deploy_linux.ps1), dann wie -SiteOnly.
 if ($LinuxOnly) { . (Join-Path $PSScriptRoot 'website\deploy_linux.ps1'); $SiteOnly = $true }
 
@@ -168,11 +174,10 @@ if ($SiteOnly) {
   Write-Host "    Windows: $liveWin$(if ($livePortable) { " + $livePortable (portabel)" }), Android: $liveApk"
   $liveDeb = $live.Keys | Where-Object { $_ -match '^areole_.+_amd64\.deb$' } | Sort-Object -Descending | Select-Object -First 1
   $liveTgz = $live.Keys | Where-Object { $_ -match '^areole-.+-linux-x64\.tar\.gz$' } | Sort-Object -Descending | Select-Object -First 1
-  $inv = [Globalization.CultureInfo]::InvariantCulture
-  $size = { param([long]$b) $mb = $b / 1MB; ($(if ($mb -ge 10) { $mb.ToString('0', $inv) } else { $mb.ToString('0.0', $inv) }) -replace '\.', ',') + ' MB' }
+  $liveDmg = $live.Keys | Where-Object { $_ -match '^Areole-.+-macos\.dmg$' } | Sort-Object -Descending | Select-Object -First 1
   $site = Join-Path $repo 'build\website_site'
   if (Test-Path $site) { Remove-Item -LiteralPath $site -Recurse -Force }
-  Invoke-Checked 'build_site.py' { & $Python (Join-Path $PSScriptRoot 'website\build_site.py') --version $liveVersion --win $liveWin "--zip=$livePortable" --apk $liveApk "--play=$PlayUrl" --out $site "--win-size=$(& $size $live[$liveWin])" "--zip-size=$(if ($livePortable) { & $size $live[$livePortable] })" "--apk-size=$(& $size $live[$liveApk])" "--snap=$SnapUrl" $(if ($liveDeb) { "--deb=$liveDeb"; "--deb-size=$(& $size $live[$liveDeb])" }) $(if ($liveTgz) { "--tgz=$liveTgz"; "--tgz-size=$(& $size $live[$liveTgz])" }) }
+  Invoke-Checked 'build_site.py' { & $Python (Join-Path $PSScriptRoot 'website\build_site.py') --version $liveVersion --win $liveWin "--zip=$livePortable" --apk $liveApk "--play=$PlayUrl" --out $site "--win-size=$(& $size $live[$liveWin])" "--zip-size=$(if ($livePortable) { & $size $live[$livePortable] })" "--apk-size=$(& $size $live[$liveApk])" "--snap=$SnapUrl" $(if ($liveDeb) { "--deb=$liveDeb"; "--deb-size=$(& $size $live[$liveDeb])" }) $(if ($liveTgz) { "--tgz=$liveTgz"; "--tgz-size=$(& $size $live[$liveTgz])" }) $(if ($liveDmg) { "--dmg=$liveDmg"; "--dmg-size=$(& $size $live[$liveDmg])" }) }
   Assert-NoVendor $site
   if ($SkipUpload) { Step "Fertig (nur lokal): $site"; return }
   $tgz = Join-Path $repo 'build\website_site.tgz'
@@ -205,6 +210,7 @@ echo "live: `$(ls $RemoteDir | tr '\n' ' ')"
   Write-Host "    Datenschutz: https://areole.intsode.com/datenschutz/ und /privacy/"
   Write-Host "    Format:      https://areole.intsode.com/format/"
   foreach ($f in @($liveDeb, $liveTgz) | Where-Object { $_ }) { Write-Host "    Linux:       https://areole.intsode.com/downloads/$f" }
+  if ($liveDmg) { Write-Host "    macOS:       https://areole.intsode.com/downloads/$liveDmg" }
   return
 }
 
@@ -326,12 +332,26 @@ if (-not $SkipAndroid) {
 }
 if (-not (Test-Path $apk)) { throw "$apk fehlt. Ohne -SkipAndroid starten." }
 foreach ($f in $linuxFiles) { Copy-Item (Join-Path $linuxPkgs $f) $downloads -Force }
+foreach ($f in $macFiles) { Copy-Item (Join-Path $macPkgs $f) $downloads -Force }
 # Nur die aktuellen Downloads veroeffentlichen.
-Get-ChildItem $downloads -File | Where-Object { $_.Name -notin (@($winName, $zipName, $apkName) + $linuxFiles) } | Remove-Item -Force
+Get-ChildItem $downloads -File | Where-Object { $_.Name -notin (@($winName, $zipName, $apkName) + $linuxFiles + $macFiles) } | Remove-Item -Force
+# Keine lokale DMG: die DMG vom Server behalten (beim Tausch per Hardlink uebernommen).
+$keepDmg = ''
+$dmgArgs = @()
+if ($macFiles) {
+  $dmgArgs = @("--dmg=$($macFiles[0])")
+} elseif (-not $SkipUpload) {
+  $dmgLine = ssh $Server "cd $RemoteDir/downloads 2>/dev/null && stat -c '%s %n' Areole-*-macos.dmg 2>/dev/null | sort -k2 | tail -1"
+  if ($dmgLine -match '^(\d+) (.+)$') {
+    $keepDmg = $Matches[2]
+    $dmgArgs = @("--dmg=$keepDmg", "--dmg-size=$(& $size ([long]$Matches[1]))")
+    Write-Host "    macOS: $keepDmg bleibt vom Server"
+  }
+}
 
 # ------------------------------------------------------------ 5. Seite
 Step 'Projektseite bauen'
-Invoke-Checked 'build_site.py' { & $Python (Join-Path $PSScriptRoot 'website\build_site.py') --version $version --win $winName "--zip=$portable" --apk $apkName "--play=$PlayUrl" "--snap=$SnapUrl" }
+Invoke-Checked 'build_site.py' { & $Python (Join-Path $PSScriptRoot 'website\build_site.py') --version $version --win $winName "--zip=$portable" --apk $apkName "--play=$PlayUrl" "--snap=$SnapUrl" @dmgArgs }
 Assert-NoVendor $out
 
 # ------------------------------------------------------------ 6. Hochladen
@@ -345,6 +365,7 @@ if (-not $SkipUpload) {
   # Neu entpacken, dann atomar austauschen; alter Stand bleibt bis zum Erfolg.
   # -KeepLiveApp: die laufende Web-App in den neuen Stand uebernehmen.
   $keepApp = if ($KeepLiveApp) { "test -f $RemoteDir/app/index.html`ncp -a $RemoteDir/app `$new/app" } else { '' }
+  $keepMac = if ($keepDmg) { "cp -al $RemoteDir/downloads/$keepDmg `$new/downloads/$keepDmg" } else { '' }
   $remote = @"
 set -e
 df -h / | tail -1
@@ -352,6 +373,7 @@ new=$RemoteDir.new-$stamp
 mkdir -p `$new
 tar -xzf /tmp/areole-website-$stamp.tgz -C `$new
 $keepApp
+$keepMac
 rm -f /tmp/areole-website-$stamp.tgz
 find `$new -type d -exec chmod 755 {} +
 find `$new -type f -exec chmod 644 {} +
@@ -373,3 +395,4 @@ Write-Host "    Downloads: https://areole.intsode.com/downloads/$winName"
 if ($portable) { Write-Host "               https://areole.intsode.com/downloads/$portable" }
 Write-Host "               https://areole.intsode.com/downloads/$apkName"
 foreach ($f in $linuxFiles) { Write-Host "               https://areole.intsode.com/downloads/$f" }
+foreach ($f in @($macFiles) + @($keepDmg) | Where-Object { $_ }) { Write-Host "               https://areole.intsode.com/downloads/$f" }
