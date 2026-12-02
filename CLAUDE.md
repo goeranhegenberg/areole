@@ -1884,11 +1884,18 @@ Datenschutz & Sicherheit, steht in der LIESMICH). Mit Developer ID: `AREOLE_SIGN
 (Hardened Runtime), `AREOLE_NOTARY_PROFILE=<profil>` notarisiert und heftet das DMG.
 - **Keine App-Sandbox** (`macos/Runner/*.entitlements`): Areole braucht Nachbardateien (Sicherung, Bilder neben
   FreeMind-Maps, verknüpfte Maps, Pack & Go); Vertrieb außerhalb des App Store. Daten unter
-  `~/Library/Application Support/com.intsode.areole`.
+  `~/Library/Application Support/com.intsode.areole`. `files.user-selected.read-write` muss trotzdem in den
+  Entitlements stehen – file_picker prüft es auch ohne Sandbox (sonst `ENTITLEMENT_NOT_FOUND` beim Öffnen/Speichern).
+- **Dateitypen** (`Info.plist`): `.areole` exportiert (Owner), `.mmap`/`.mmat` Rang Default (kein Referenzprogramm
+  auf dem Mac; ein installiertes mit Owner gewinnt), übrige Formate Alternate; Dokumentsymbole erzeugt das System
+  (`CFBundleTypeIconSystemGenerated`). Lock-Dateien werden versteckt (`chflags hidden`, `hide_file.dart`).
+  Die Zuordnung gilt erst, wenn `Areole.app` in „Programme" liegt (vom DMG aus gestartet verschwindet sie beim
+  Auswerfen).
 - **Runner** (`macos/Runner/MainFlutterWindow.swift`, `AppDelegate.swift`): Kanal `areole/window` wie Windows/Linux
   (`setTitle`, `setFullscreen` = macOS-Vollbild für die Präsentation, `openFiles`), dazu `setAppearance`
   (`syncWindowAppearance` in `window_bridge.dart`, aus `AreoleApp`). Finder „Öffnen mit"/Dock kommen über
-  `application(_:open:)`; vor dem Dart-Start angekommene Dateien warten bis zum ersten `setTitle`. Schließen-Knopf
+  `application(_:open:)`; vor dem Dart-Start angekommene Dateien warten, bis Dart `ready` meldet (`WindowBridge.listen`;
+  nicht auf `setTitle` warten – der kommt auf der Startseite nie). Schließen-Knopf
   = `NSApp.terminate` → Dart fragt nach ungespeicherten Änderungen (`onExitRequested`). Fenstergröße/-position per
   `setFrameAutosaveName` (erster Start 1280×820 mittig; Mindestgröße 640×420, darunter wäre es das Handy-Layout).
   **Rahmen wie Mac-Programme mit Werkzeugleiste:** `fullSizeContentView`, Titelleiste unsichtbar, die Ampelknöpfe
