@@ -6,6 +6,7 @@
 // genau wie auf der Fläche aus. Gedruckt/exportiert wird wie in der Referenz
 // der angezeigte Zustand: eingeklappte Zweige bleiben eingeklappt.
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/painting.dart';
@@ -17,12 +18,15 @@ import '../../canvas/map_painter.dart' show TextPainterCache;
 import '../../canvas/structure_paint.dart';
 import '../../canvas/topic_look.dart';
 import '../../design/areole_theme.dart';
+import '../../design/icons/stock_icons.dart';
+import '../../design/tokens.dart' show kAreoleFont;
 import '../../layout/layout_config.dart';
 import '../../layout/layout_engine.dart';
 import '../../layout/map_layout.dart';
 import '../../layout/text_measurer.dart';
 import '../../model/mind_map.dart';
 import '../../model/task_rollup.dart';
+import 'print_colors.dart';
 import 'recording_canvas.dart';
 import 'vector_scene.dart';
 
@@ -65,7 +69,13 @@ class SceneBuilder {
     this.hairline = 1,
     this.showRollup = true,
     this.onItems,
+    this.colorMode = PrintColorMode.color,
   });
+
+  /// Farbmodus (Druck/Export): farbig, Graustufen oder Schwarzweiß mit hohem
+  /// Kontrast (print_colors.dart). Schwarzweiß zeichnet Farbcodes als Muster,
+  /// Aufgaben-Hervorhebungen als Rahmen und hängt eine Legende an.
+  final PrintColorMode colorMode;
 
   /// Grundpalette (hell/dunkel); die Map-Farben kommen vom Map-Design.
   final AreolePalette palette;
@@ -101,7 +111,12 @@ class SceneBuilder {
     design = resolveDesign(map);
     p = design.palette(palette);
     final items = <VItem>[];
-    final canvas = RecordingCanvas(items);
+    final mono = colorMode == PrintColorMode.highContrast;
+    final marks = mono ? SceneMarks() : null;
+    final canvas = RecordingCanvas(items, marks: marks);
+    final usedHighlights = <TaskHighlightKind>{};
+    final monoBefore = StockIcons.monochrome;
+    StockIcons.monochrome = mono;
     final mapBg = mapBackground(map, p);
     final bg = switch (background) {
       SceneBackground.transparent => null,
@@ -184,8 +199,13 @@ class SceneBuilder {
         final look = resolveLook(b, p, design: design);
         mark('topic', b.id, () {
           _highlight(items, b, look);
+          final bodyStart = items.length;
+          painter.body(canvas, b, look);
+          if (marks != null) {
+            final kind = _monoHighlight(items, bodyStart, b, look, marks);
+            if (kind != null) usedHighlights.add(kind);
+          }
           painter
-            ..body(canvas, b, look)
             ..content(canvas, b, look)
             ..toggle(canvas, b, look);
         });
@@ -193,16 +213,150 @@ class SceneBuilder {
       pointers(afterTopics: true);
     } finally {
       _texts.clear();
+      StockIcons.monochrome = monoBefore;
     }
-    final bounds = layout.bounds.isEmpty
+    var bounds = layout.bounds.isEmpty
         ? const Rect.fromLTWH(0, 0, 100, 60)
         : layout.bounds;
-    return VectorScene(
-      bounds: bounds.inflate(margin),
-      items: items,
-      background: bg,
-      title: title ?? map.root.text,
+    if (marks != null) {
+      // Legende mit denselben Mustern wie in der Map.
+      StockIcons.monochrome = true;
+      try {
+        final legend = _legend(canvas, layout, bounds, usedHighlights, marks);
+        if (legend != null) bounds = bounds.expandToInclude(legend);
+      } finally {
+        StockIcons.monochrome = monoBefore;
+      }
+    }
+    return applyPrintColors(
+      VectorScene(
+        bounds: bounds.inflate(margin),
+        items: items,
+        background: bg,
+        title: title ?? map.root.text,
+      ),
+      colorMode,
+      marks: marks,
     );
+  }
+
+  /// Schwarzweiß: Aufgaben-Hervorhebung ohne Farbe. Die Füllung wird weiß
+  /// (erledigt: hellgrau), überfällig bekommt einen kräftigen, gefährdet einen
+  /// gestrichelten Rahmen – Schrift bleibt schwarz auf hell.
+  TaskHighlightKind? _monoHighlight(List<VItem> items, int bodyStart,
+      TopicBox b, TopicLook look, SceneMarks marks) {
+    final h = b.content.highlight;
+    final kind = h?.kind;
+    if (h == null || kind == null || h.fill == null) return null;
+    final fill = Color(h.fill!);
+    for (var i = bodyStart; i < items.length; i++) {
+      final it = items[i];
+      if (it is VShape && it.fill?.toARGB32() == fill.toARGB32()) {
+        marks.fill[it] = kind == TaskHighlightKind.completed
+            ? const Color(0xFFE0E0E0)
+            : const Color(0xFFFFFFFF);
+      }
+    }
+    if (kind == TaskHighlightKind.completed) return kind;
+    final ring = VShape(
+      VPath.rrect(b.shapeRect.inflate(2.5), look.radius + 2.5),
+      stroke: const Color(0xFF000000),
+      strokeWidth: kind == TaskHighlightKind.pastDue ? 2.6 : 2.0,
+      dash: kind == TaskHighlightKind.atRisk ? const [5, 3] : null,
+      join: VJoin.round,
+    );
+    items.add(ring);
+    marks.fixed.add(ring);
+    return kind;
+  }
+
+  /// Schwarzweiß: Legende unter der Map für Farbcodes (Flaggen, Markierer)
+  /// und Aufgaben-Hervorhebungen, die in der Map vorkommen. Liefert ihren
+  /// Bereich, null = nichts zu erklären.
+  Rect? _legend(RecordingCanvas canvas, MapLayout layout, Rect mapBounds,
+      Set<TaskHighlightKind> highlights, SceneMarks marks) {
+    final icons = <String>{};
+    for (final b in layout.paintOrder) {
+      if (b.hidden) continue;
+      for (final (urn, _) in b.content.iconRects) {
+        if (StockIcons.colorCodeOf(urn) != null) icons.add(urn);
+      }
+    }
+    if (icons.isEmpty && highlights.isEmpty) return null;
+    final order = StockIcons.catalog.map((i) => i.urn).toList();
+    final sorted = icons.toList()
+      ..sort((a, b) => order.indexOf(a).compareTo(order.indexOf(b)));
+    const ink = Color(0xFF000000);
+    TextPainter label(String s, {bool bold = false}) => TextPainter(
+          text: TextSpan(
+              text: s,
+              style: TextStyle(
+                  fontFamily: kAreoleFont,
+                  fontSize: 11,
+                  fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
+                  color: ink)),
+          textDirection: TextDirection.ltr,
+        )..layout();
+    // Einträge: (Muster zeichnen, Text).
+    final entries = <(void Function(Rect), String)>[
+      for (final urn in sorted)
+        ((r) => StockIcons.paint(canvas, r, urn),
+            StockIcons.info(urn)?.label ?? urn),
+      for (final k in TaskHighlightKind.values)
+        if (highlights.contains(k))
+          ((r) {
+            final box = Rect.fromCenter(center: r.center, width: 22, height: 13);
+            final rr = RRect.fromRectAndRadius(box, const Radius.circular(3));
+            canvas.drawRRect(
+                rr,
+                Paint()
+                  ..color = k == TaskHighlightKind.completed
+                      ? const Color(0xFFE0E0E0)
+                      : const Color(0xFFFFFFFF));
+            if (k == TaskHighlightKind.completed) {
+              canvas.drawRRect(
+                  rr,
+                  Paint()
+                    ..color = const Color(0xFF8C8C8C)
+                    ..style = PaintingStyle.stroke
+                    ..strokeWidth = 0.75);
+            } else {
+              canvas.items.add(VShape(VPath()..addRRect(rr),
+                  stroke: ink,
+                  strokeWidth: k == TaskHighlightKind.pastDue ? 2.6 : 2.0,
+                  dash: k == TaskHighlightKind.atRisk ? const [5, 3] : null));
+            }
+          }, switch (k) {
+            TaskHighlightKind.pastDue => 'Aufgabe überfällig',
+            TaskHighlightKind.atRisk => 'Aufgabe gefährdet',
+            TaskHighlightKind.completed => 'Aufgabe erledigt',
+          }),
+    ];
+    final maxWidth = math.max(mapBounds.width, 420.0);
+    final top = mapBounds.bottom + 28;
+    var x = mapBounds.left, y = top + 20;
+    var right = x;
+    canvas.mark(() {
+      final title = label('Legende', bold: true);
+      paintText(canvas, title, Offset(mapBounds.left, top));
+      right = mapBounds.left + title.width;
+      title.dispose();
+      for (final (paintSample, text) in entries) {
+        final tp = label(text);
+        const sample = 26.0;
+        final w = sample + 6 + tp.width;
+        if (x > mapBounds.left && x + w > mapBounds.left + maxWidth) {
+          x = mapBounds.left;
+          y += 22;
+        }
+        paintSample(Rect.fromLTWH(x, y, sample, 18));
+        paintText(canvas, tp, Offset(x + sample + 6, y + 9 - tp.height / 2));
+        right = math.max(right, x + w);
+        x += w + 20;
+        tp.dispose();
+      }
+    }, fixed: true);
+    return Rect.fromLTRB(mapBounds.left, top, right, y + 18);
   }
 
   /// Rahmen der Vergleichsansicht um ein Thema.

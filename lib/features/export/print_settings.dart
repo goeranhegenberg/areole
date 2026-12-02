@@ -12,6 +12,7 @@ import 'package:xml/xml.dart';
 
 import '../../format/mmap/format_ids.dart';
 import '../../model/mind_map.dart';
+import '../../render/vector/print_colors.dart';
 import '../../render/vector/vector_scene.dart';
 import 'outline_model.dart' show formatDate;
 
@@ -58,6 +59,7 @@ class PrintSettings {
     this.includeOutline = false,
     this.includeNotes = true,
     this.fromFile = false,
+    this.colorMode = PrintColorMode.color,
   });
 
   PaperSize paper;
@@ -84,6 +86,10 @@ class PrintSettings {
   /// Vorbelegung kam aus `ap:PrintingOptions` der Datei.
   bool fromFile;
 
+  /// Farbig, Graustufen oder Schwarzweiß mit hohem Kontrast (nur Sitzung,
+  /// nicht in der Datei) – gilt für Druck, PDF und die Bild-Exporte.
+  PrintColorMode colorMode;
+
   bool get tiled => pagesWide * pagesTall > 1;
 
   PrintSettings copy() => PrintSettings(
@@ -105,6 +111,7 @@ class PrintSettings {
     includeOutline: includeOutline,
     includeNotes: includeNotes,
     fromFile: fromFile,
+    colorMode: colorMode,
   );
 
   /// Seitengröße in mm für eine Map mit Seitenverhältnis [mapAspect]

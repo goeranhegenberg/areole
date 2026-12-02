@@ -16,6 +16,7 @@ import 'custom_icons.dart';
 
 part 'stock_icon_shapes.dart';
 part 'stock_icon_shapes_more.dart';
+part 'stock_icon_mono.dart';
 
 /// Eintrag im Icon-Katalog (für Auswahl-Paletten der Seitenleiste).
 class StockIconInfo {
@@ -241,6 +242,15 @@ abstract final class StockIcons {
 
   /// Zeichnet das Icon [urn] in [rect] (quadratisch empfohlen). Unbekannte
   /// URNs bekommen ein neutrales Platzhalter-Polster mit Initialen.
+  /// Schwarzweiß-Druck: Symbole, die sich nur durch die Farbe unterscheiden
+  /// (Flaggen, Markierer), mit Mustern zeichnen (stock_icon_mono.dart). Nur
+  /// während eines Szenen-Aufbaus gesetzt (SceneBuilder, synchron).
+  static bool monochrome = false;
+
+  /// Farbcode eines Symbols, das sich nur durch die Farbe unterscheidet,
+  /// sonst null.
+  static ColorCode? colorCodeOf(String urn) => _colorCodes[urn]?.$2;
+
   static void paint(Canvas canvas, Rect rect, String urn) {
     // Eigene Symbole der Datei (Bilddaten statt Vektor).
     if (isCustomIcon(urn)) {
@@ -253,7 +263,8 @@ abstract final class StockIcons {
     canvas.save();
     canvas.translate(rect.center.dx - 8 * s, rect.center.dy - 8 * s);
     canvas.scale(s);
-    final p = _painters[urn];
+    final mono = monochrome ? _colorCodes[urn] : null;
+    final p = mono != null ? (Canvas c) => _monoIcon(c, mono) : _painters[urn];
     if (p != null) {
       p(canvas);
     } else {

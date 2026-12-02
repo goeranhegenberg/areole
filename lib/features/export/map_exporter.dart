@@ -18,7 +18,9 @@ import '../../model/mind_map.dart';
 import '../../render/raster_encode.dart';
 import '../../render/vector/emf_writer.dart';
 import '../../render/vector/pdf_scene.dart';
+import '../../render/vector/print_colors.dart';
 import '../../render/vector/scene_builder.dart';
+import '../../render/vector/scene_raster.dart';
 import '../../render/vector/svg_writer.dart';
 import '../../render/vector/vector_scene.dart';
 import 'csv_export.dart';
@@ -124,6 +126,10 @@ class ExportOptions {
 
   /// Seiteneinrichtung (PDF).
   PrintSettings print;
+
+  /// Farbmodus aller Bild-/Vektor-Exporte und des Drucks (liegt in [print]).
+  PrintColorMode get colorMode => print.colorMode;
+  set colorMode(PrintColorMode m) => print.colorMode = m;
   SceneBackground background;
 
   /// Auflösungsfaktor für Pixelbilder (1 = 96 dpi).
@@ -234,12 +240,35 @@ class MapExporter {
     return map.media?.read(img.binId);
   }
 
-  VectorScene scene({SceneBackground background = SceneBackground.map}) =>
+  VectorScene scene({
+    SceneBackground background = SceneBackground.map,
+    PrintColorMode colorMode = PrintColorMode.color,
+  }) =>
       SceneBuilder(
         palette: palette,
         background: background,
         imageBytes: _imageBytes,
+        colorMode: colorMode,
       ).build(layout, map, title: name);
+
+  /// Pixelbild: farbig wie die Map-Fläche (`renderMapPng`), sonst die
+  /// umgerechnete Szene gerastert (Graustufen/Schwarzweiß).
+  Future<Uint8List> _raster(ExportOptions o, bool transparent) {
+    if (o.colorMode == PrintColorMode.color) {
+      return _png()(map, o.pngScale, transparent);
+    }
+    return rasterizeScene(
+      scene(
+        background: transparent
+            ? SceneBackground.transparent
+            : (o.background == SceneBackground.transparent
+                ? SceneBackground.white
+                : o.background),
+        colorMode: o.colorMode,
+      ),
+      o.pngScale,
+    );
+  }
 
   Future<PdfFontSet> fonts() async => _fonts ??= await PdfFontSet.load(_loadAsset);
 
@@ -260,12 +289,12 @@ class MapExporter {
   Future<Uint8List> export(ExportFormat format, ExportOptions o) async {
     switch (format) {
       case ExportFormat.png:
-        return _png()(map, o.pngScale, o.background == SceneBackground.transparent);
+        return _raster(o, o.background == SceneBackground.transparent);
       case ExportFormat.jpeg:
       case ExportFormat.bmp:
       case ExportFormat.gif:
         final transparent = format == ExportFormat.gif && o.background == SceneBackground.transparent;
-        final png = await _png()(map, o.pngScale, transparent);
+        final png = await _raster(o, transparent);
         final type = switch (format) {
           ExportFormat.jpeg => RasterType.jpeg,
           ExportFormat.bmp => RasterType.bmp,
@@ -274,18 +303,21 @@ class MapExporter {
         final bg = o.background == SceneBackground.white ? 0xFFFFFFFF : (scene().background?.toARGB32() ?? 0xFFFFFFFF);
         return encodeRaster(png, type, jpegQuality: o.jpegQuality, background: bg);
       case ExportFormat.emf:
-        return EmfWriter.write(scene(background: o.background == SceneBackground.transparent
-            ? SceneBackground.white
-            : o.background));
+        return EmfWriter.write(scene(
+            background: o.background == SceneBackground.transparent
+                ? SceneBackground.white
+                : o.background,
+            colorMode: o.colorMode));
       case ExportFormat.svg:
-        return _utf8(SvgWriter.write(scene(background: o.background)));
+        return _utf8(SvgWriter.write(
+            scene(background: o.background, colorMode: o.colorMode)));
       case ExportFormat.pdf:
         final bg = o.print.printBackground
             ? SceneBackground.map
             : SceneBackground.white;
         return PdfExport.build(
           map: map,
-          scene: scene(background: bg),
+          scene: scene(background: bg, colorMode: o.colorMode),
           settings: o.print,
           fonts: await fonts(),
           mapName: name,

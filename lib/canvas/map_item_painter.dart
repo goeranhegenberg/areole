@@ -515,14 +515,16 @@ class MapItemPainter {
     final c = b.content;
     final t = b.topic;
     final classic = b.style != null;
+    // Symbole: im Schwarzweiß-Druck hart schwarz/weiß (paintGlyph).
     if (c.overdueRect != null) {
-      paintClassicOverdue(canvas, b.abs(c.overdueRect!),
-          late: c.alert == TaskAlert.overdue);
+      paintGlyph(canvas, () => paintClassicOverdue(canvas, b.abs(c.overdueRect!),
+          late: c.alert == TaskAlert.overdue));
     }
     if (c.rollupRect != null) {
-      TaskMarkers.paintRollup(canvas, b.abs(c.rollupRect!));
+      paintGlyph(canvas, () => TaskMarkers.paintRollup(canvas, b.abs(c.rollupRect!)));
     }
     if (c.progressRect != null) {
+      paintGlyph(canvas, () {
       // Elternzweige zeigen den berechneten Fortschritt ihrer Unterzweige
       // (Ansicht → „Berechneten Fortschritt anzeigen", Kranz statt Ring);
       // aufgerollte Zweige der Referenz immer, als gewöhnliches Symbol.
@@ -553,8 +555,10 @@ class MapItemPainter {
           computed: computed,
         );
       }
+      });
     }
     if (c.priorityRect != null) {
+      paintGlyph(canvas, () {
       if (classic) {
         TaskMarkers.paintPriorityClassic(
             canvas, b.abs(c.priorityRect!), t.task.priority ?? 1);
@@ -566,8 +570,10 @@ class MapItemPainter {
           dark: p.isDark,
         );
       }
+      });
     }
     for (final (urn, rect) in c.iconRects) {
+      paintGlyph(canvas, () {
       // Nur der Vektor-Export braucht die Bilddaten eines eigenen Symbols.
       final bytes = canvas is RecordingCanvas && isCustomIcon(urn)
           ? CustomIcons.bytesOf(customIconSignature(urn))
@@ -578,6 +584,7 @@ class MapItemPainter {
       } else {
         StockIcons.paint(canvas, b.abs(rect), urn);
       }
+      });
     }
     if (c.imageRect != null) image(canvas, b, b.abs(c.imageRect!));
     if (c.numberText != null && c.numberRect != null) {
@@ -621,6 +628,7 @@ class MapItemPainter {
       }
     }
     for (final (kind, rect) in c.indicatorRects) {
+      paintGlyph(canvas, () {
       if (classic) {
         paintClassicIndicator(canvas, b.abs(rect), kind,
             url: t.hyperlink?.url);
@@ -632,6 +640,7 @@ class MapItemPainter {
           look.text.withValues(alpha: 0.6),
         );
       }
+      });
     }
     if (c.taskCardRect != null && classic) {
       _classicTaskCard(canvas, b, look, b.abs(c.taskCardRect!));

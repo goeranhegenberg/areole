@@ -10,6 +10,7 @@ import 'package:printing/printing.dart';
 import '../../design/areole_theme.dart';
 import '../../design/tokens.dart';
 import '../../model/mind_map.dart';
+import '../../render/vector/print_colors.dart';
 import '../../render/vector/scene_builder.dart';
 import '../../render/vector/vector_scene.dart';
 import 'dialog_frame.dart';
@@ -65,12 +66,14 @@ class _PrintDialogState extends State<PrintDialog> {
   late final MapExporter _ex =
       widget.exporter ?? MapExporter(widget.map, mapName: widget.mapName);
   late final PrintSettings _s = PrintSettings.forMap(widget.map);
-  final Map<bool, VectorScene> _scenes = {};
+  final Map<(bool, PrintColorMode), VectorScene> _scenes = {};
   bool _busy = false;
 
-  VectorScene get _scene => _scenes[_s.printBackground] ??= _ex.scene(
-      background:
-          _s.printBackground ? SceneBackground.map : SceneBackground.white);
+  VectorScene get _scene =>
+      _scenes[(_s.printBackground, _s.colorMode)] ??= _ex.scene(
+          background:
+              _s.printBackground ? SceneBackground.map : SceneBackground.white,
+          colorMode: _s.colorMode);
 
   Future<Uint8List> _pdf() =>
       _ex.export(ExportFormat.pdf, ExportOptions(print: _s));

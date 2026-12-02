@@ -12,6 +12,7 @@ import '../../design/tokens.dart';
 import '../../format/office/pptx_writer.dart';
 import '../../format/project/project_map.dart';
 import '../../model/mind_map.dart';
+import '../../render/vector/print_colors.dart';
 import '../../render/vector/scene_builder.dart';
 import '../../render/vector/vector_scene.dart';
 import 'dialog_frame.dart';
@@ -127,14 +128,14 @@ class _ExportDialogState extends State<ExportDialog> {
       widget.exporter ?? MapExporter(widget.map, mapName: widget.mapName, mapPath: widget.mapPath);
   late final ExportOptions _o =
       ExportOptions(print: PrintSettings.forMap(widget.map));
-  final Map<SceneBackground, VectorScene> _scenes = {};
+  final Map<(SceneBackground, PrintColorMode), VectorScene> _scenes = {};
   Future<String>? _text;
   Future<List<PptxSlide>>? _slides;
   Future<List<PackLink>>? _pack;
   bool _busy = false;
 
-  VectorScene _scene(SceneBackground bg) =>
-      _scenes[bg] ??= _ex.scene(background: bg);
+  VectorScene _scene(SceneBackground bg) => _scenes[(bg, _o.colorMode)] ??=
+      _ex.scene(background: bg, colorMode: _o.colorMode);
 
   void _set(VoidCallback f) {
     setState(() {
@@ -406,6 +407,7 @@ class _ExportDialogState extends State<ExportDialog> {
       case ExportFormat.emf:
         return [
           formatTypeChoice(_format, pick),
+          colorModeSection(s, _set),
           _backgroundSection(withTransparent: _format.supportsTransparency),
           ...imageTypeOptions(context, _format, _o, _set),
         ];
@@ -423,11 +425,13 @@ class _ExportDialogState extends State<ExportDialog> {
               onChanged: (v) => _set(() => _o.pngScale = v),
             ),
           ]),
+          colorModeSection(s, _set),
           _backgroundSection(withTransparent: _format.supportsTransparency),
           ...imageTypeOptions(context, _format, _o, _set),
         ];
       case ExportFormat.svg:
         return [
+          colorModeSection(s, _set),
           _backgroundSection(withTransparent: _format.supportsTransparency),
           OptionSection(
             title: 'Hinweis',
@@ -546,6 +550,35 @@ class _ExportDialogState extends State<ExportDialog> {
       );
 }
 
+/// Farbmodus (Druck, PDF und Bild-Exporte): farbig, Graustufen oder
+/// Schwarzweiß mit hohem Kontrast (render/vector/print_colors.dart).
+Widget colorModeSection(PrintSettings s, void Function(VoidCallback) update) =>
+    OptionSection(
+      title: 'Farben',
+      hint: switch (s.colorMode) {
+        PrintColorMode.color => null,
+        PrintColorMode.grayscale =>
+          'Jede Farbe als Grauton – wie ein Schwarzweiß-Drucker.',
+        PrintColorMode.highContrast =>
+          'Gut lesbar auf Schwarzweiß-Druckern: Schrift und Linien schwarz, '
+              'Flächen hell, Flaggen und Markierer mit Mustern, '
+              'Aufgaben-Hervorhebungen als Rahmen – mit Legende.',
+      },
+      children: [
+        ChoiceRow<PrintColorMode>(
+          key: const ValueKey('export.colorMode'),
+          values: PrintColorMode.values,
+          selected: s.colorMode,
+          label: (v) => switch (v) {
+            PrintColorMode.color => 'Farbig',
+            PrintColorMode.grayscale => 'Graustufen',
+            PrintColorMode.highContrast => 'Schwarzweiß',
+          },
+          onChanged: (v) => update(() => s.colorMode = v),
+        ),
+      ],
+    );
+
 /// Optionen der Seiteneinrichtung (Export-PDF und Druckdialog).
 List<Widget> pageSetupOptions(BuildContext context, PrintSettings s,
     void Function(VoidCallback) update) {
@@ -582,6 +615,7 @@ List<Widget> pageSetupOptions(BuildContext context, PrintSettings s,
             value: s.includeNotes,
             onChanged: (v) => update(() => s.includeNotes = v)),
     ]),
+    if (s.includeMap) colorModeSection(s, update),
     OptionSection(title: 'Seite', children: [
       ChoiceRow<PaperSize>(
         values: PaperSize.values,

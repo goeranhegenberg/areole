@@ -25,6 +25,7 @@ import 'package:flutter/painting.dart'
         TextSpan,
         TextStyle;
 
+import 'print_colors.dart' show SceneMarks;
 import 'vector_scene.dart';
 
 final _lineBreaks = RegExp('[\r\n]');
@@ -40,10 +41,37 @@ void paintText(Canvas canvas, TextPainter tp, Offset offset) {
   }
 }
 
+/// Zeichnet ein Symbol (Marker, Indikator): auf einem [RecordingCanvas] werden
+/// die Elemente dafür markiert – der Schwarzweiß-Druck macht sie hart
+/// schwarz/weiß statt sie aufzuhellen (print_colors.dart).
+void paintGlyph(Canvas canvas, void Function() paint) {
+  if (canvas is RecordingCanvas) {
+    canvas.mark(paint, glyph: true);
+  } else {
+    paint();
+  }
+}
+
 class RecordingCanvas implements Canvas {
-  RecordingCanvas(this.items);
+  RecordingCanvas(this.items, {this.marks});
 
   final List<VItem> items;
+
+  /// Markierungen für den Farbmodus (null = keine sammeln).
+  final SceneMarks? marks;
+
+  /// Was [paint] aufzeichnet, als Symbol ([glyph]) bzw. mit fester Farbe
+  /// ([fixed], z. B. Muster und Legende des Schwarzweiß-Drucks) markieren.
+  void mark(void Function() paint, {bool glyph = false, bool fixed = false}) {
+    final start = items.length;
+    paint();
+    final m = marks;
+    if (m == null) return;
+    for (var i = start; i < items.length; i++) {
+      if (glyph) m.glyphs.add(items[i]);
+      if (fixed) m.fixed.add(items[i]);
+    }
+  }
   final List<_State> _stack = [];
   _State _s = _State(_Affine.identity, null);
 

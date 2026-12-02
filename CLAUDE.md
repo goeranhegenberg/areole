@@ -560,6 +560,17 @@ gehen zurück an `MapDocument`. Die Shell (`Workspace`) hält mehrere `OpenMap`s
   Überschrift 1–9, ☐/☑ für Haken, Markierungen als Text, Notizen), HTML (eine Datei,
   `<details>`-Gliederung + Map als SVG), Markdown/OPML/Text (Fassade `formats.dart`), CSV
   (Aufgaben, UTF-8-BOM, Semikolon).
+- **Farbmodus** (`lib/render/vector/print_colors.dart`, `PrintSettings.colorMode`, Abschnitt „Farben" in Druckdialog,
+  PDF-, Bild- und SVG-Optionen; nur Sitzung): Farbig · Graustufen (jede Farbe als Grauton) · **Schwarzweiß (hoher
+  Kontrast)** für Lesbarkeit auf S/W-Druckern: Schrift und Linien schwarz, Flächen weiß bis sehr hellgrau (auch das
+  dunkle Hauptthema), Bilder grau. `SceneBuilder(colorMode:)` rechnet die fertige Szene um (`applyPrintColors`);
+  Symbole markiert der Maler per `paintGlyph` (`RecordingCanvas.mark` → `SceneMarks.glyphs`), sie werden hart
+  schwarz/weiß (weiße Ziffer im schwarzen Prioritätskreis bleibt). Farbcodes ohne Form (Flaggen, Markierer:
+  `StockIcons.colorCodeOf`) zeichnet `StockIcons.monochrome` mit Mustern (`stock_icon_mono.dart`: schwarz voll, rot
+  „/", orange „\", gelb Punkte, grün senkrecht, blau waagerecht, lila kariert), Aufgaben-Hervorhebungen werden
+  Rahmen (überfällig kräftig, gefährdet gestrichelt, erledigt hellgrau). Kommt beides in der Map vor, hängt eine
+  Legende unter der Map. Pixelbilder in Grau/SW: `rasterizeScene` (`scene_raster.dart`) statt der Map-Fläche.
+  Test `test/export/print_colors_test.dart` (`SHOTS=true` → `build/shots/druck_farbmodus_*.png`).
 - **Seiteneinrichtung** `PrintSettings.forMap(map)` liest `ap:PrintingOptions` der Datei
   (Ausrichtung, Ränder, Seiten waagerecht/senkrecht, Kopf-/Fußzeile mit `&{MAP_NAME}` …) als
   Vorbelegung – nur lesen, nicht zurückschreiben.
