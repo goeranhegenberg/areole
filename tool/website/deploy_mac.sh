@@ -98,7 +98,8 @@ if [ "$SKIP_UPLOAD" = 1 ]; then step "Fertig (nur lokal): $ROOT/build/website_si
 step 'Projektseite austauschen (Web-App und Downloads bleiben)'
 stamp=$(date +%Y%m%d-%H%M%S)
 tarball="$ROOT/build/website_site.tgz"
-tar -czf "$tarball" -C "$ROOT/build/website_site" .
+# Ohne macOS-Dateiattribute (der Linux-Server kennt sie nicht und warnt sonst je Datei).
+COPYFILE_DISABLE=1 tar --no-xattrs -czf "$tarball" -C "$ROOT/build/website_site" .
 scp -q "$tarball" "$SERVER:/tmp/areole-site-$stamp.tgz"
 ssh "$SERVER" bash -s <<EOF
 set -e
