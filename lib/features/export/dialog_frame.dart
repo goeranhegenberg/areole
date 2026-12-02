@@ -162,14 +162,18 @@ class _Segment extends StatelessWidget {
           boxShadow: selected ? AreoleShadows.topic(p.brightness) : null,
         ),
         alignment: Alignment.center,
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-            color: selected ? p.accent : p.textBody,
+        // Zu lange Beschriftungen (schmale Seitenleiste) etwas kleiner statt
+        // abgeschnitten.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+              color: selected ? p.accent : p.textBody,
+            ),
           ),
         ),
       ),

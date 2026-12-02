@@ -1,5 +1,17 @@
 # Änderungen
 
+## 1.2.1 (Build 5) – 2026-12-02
+
+- **Areole für macOS** (Apple Silicon und Intel): Fenster wie Mac-Programme mit Werkzeugleiste
+  (Ampelknöpfe in der Leiste, durchscheinende Leisten), Tastenkürzel mit ⌘ statt Strg, deutsche
+  Menüleiste, „Öffnen mit" im Finder, Rückfrage vor dem Schließen mit ungespeicherten Änderungen.
+- **Schwarzweiß drucken:** Druck, PDF, Bilder und SVG wahlweise farbig, in Graustufen oder in
+  Schwarzweiß mit hohem Kontrast – Schrift und Linien schwarz, Flächen hell, Flaggen und Markierer
+  mit Mustern, Aufgaben-Hervorhebungen als Rahmen, mit Legende.
+- Das Suchfeld der Befehlsleiste wird in schmalen Fenstern kürzer statt aus dem Fenster zu ragen.
+- „Über Areole" zeigt wieder die richtige Version.
+- Areole ist Open Source (MIT): https://github.com/goeranhegenberg/areole
+
 ## 1.2.0 (Build 4) – 2026-11-19
 
 - **.mmap noch verlustfreier:** Das ZIP-Zusatzfeld der Referenz bleibt erhalten (manche Maps ließen
