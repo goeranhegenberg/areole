@@ -37,6 +37,11 @@ class WindowBridge {
       }
       return null;
     });
+    // macOS hebt Dateien aus dem Finder auf, bis Dart zuhört (sonst blieben
+    // sie auf der Startseite liegen, solange sich der Titel nicht ändert).
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS) {
+      _channel.invokeMethod<void>('ready').catchError((Object _) {});
+    }
   }
 
   /// Setzt den Fenstertitel (nur bei Änderung).

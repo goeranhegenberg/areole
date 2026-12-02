@@ -13,8 +13,8 @@ import FlutterMacOS
 //                 Dock-Symbol, `open -a Areole <datei>`;
 //                 `fullscreenChanged(bool)` – im Vollbild keine Ampelknöpfe, die
 //                 Leiste braucht dann keinen Platz links.
-// Dateien, die vor dem Start von Dart ankommen, warten, bis Dart sich mit dem
-// ersten `setTitle` meldet (das kommt beim Aufbau der Oberfläche).
+// Dateien, die vor dem Start von Dart ankommen, warten, bis Dart mit `ready`
+// meldet, dass es zuhört (WindowBridge.listen) – ein `setTitle` gilt ebenso.
 //
 // Rahmen wie Mac-Programme mit Werkzeugleiste: der Inhalt reicht bis unter die
 // (unsichtbare) Titelleiste, die Ampelknöpfe sitzen mittig in der Befehlsleiste
@@ -73,6 +73,10 @@ class MainFlutterWindow: NSWindow, NSWindowDelegate {
       switch call.method {
       case "setTitle":
         if let title = call.arguments as? String { self.title = title }
+        self.markDartReady()
+        result(nil)
+      case "ready":
+        // Dart hört jetzt auf `openFiles` (WindowBridge.listen).
         self.markDartReady()
         result(nil)
       case "setAppearance":

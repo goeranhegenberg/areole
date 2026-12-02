@@ -20,6 +20,7 @@ import 'package:xml/xml.dart';
 
 import '../../model/mind_map.dart';
 import 'format_ids.dart';
+import 'hide_file.dart';
 import 'mmap_reader.dart';
 import 'mmap_writer.dart';
 
@@ -248,10 +249,7 @@ class MmapFile {
     try {
       await File(lockPath).writeAsString(content, flush: true);
       _ownLock = content;
-      if (Platform.isWindows) {
-        // Die Referenz legt Locks versteckt an.
-        await Process.run('attrib', ['+h', lockPath]);
-      }
+      await hideLockFile(lockPath);
     } on FileSystemException {
       // Ordner schreibgeschützt o. ä. - ohne Lock weiterarbeiten.
       _ownLock = null;

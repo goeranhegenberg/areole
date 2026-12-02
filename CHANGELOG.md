@@ -1,5 +1,13 @@
 # Änderungen
 
+## 1.2.2 (Build 6) – 2026-12-02
+
+- **macOS:** Doppelklick auf eine `.mmap` im Finder öffnet die Map auch, wenn Areole noch auf der
+  Startseite steht (vorher blieb die Datei liegen). Areole ist Standard-App für `.mmap`/`.mmat`,
+  solange kein anderes Programm sie für sich beansprucht; Dateien zeigen ein Areole-Dokumentsymbol.
+- **macOS:** „Öffnen …" und „Speichern unter …" funktionieren (vorher Fehler
+  `ENTITLEMENT_NOT_FOUND`).
+
 ## 1.2.1 (Build 5) – 2026-12-02
 
 - **Areole für macOS** (Apple Silicon und Intel): Fenster wie Mac-Programme mit Werkzeugleiste

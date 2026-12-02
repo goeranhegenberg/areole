@@ -21,6 +21,7 @@ import '../format/markdown/ai_markdown.dart';
 import '../format/markdown/markdown_export.dart';
 import '../format/markdown/markdown_import.dart';
 import '../format/mmap/format_ids.dart';
+import '../format/mmap/hide_file.dart';
 import '../format/mmap/mmap_reader.dart';
 import '../format/mmap/mmap_template.dart';
 import '../format/mmap/mmap_writer.dart';
@@ -374,7 +375,7 @@ class FileMapBackend implements MapBackend {
     try {
       await File(lockPath).writeAsString(content, flush: true);
       m.ownLock = content;
-      if (Platform.isWindows) await Process.run('attrib', ['+h', lockPath]);
+      await hideLockFile(lockPath);
     } on FileSystemException {
       m.ownLock = null;
     }
